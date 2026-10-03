@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -22,10 +21,6 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val SEED_COLOR = intPreferencesKey("seed_color")
-
-        // Legacy key from the ColorSeed swatch picker. Kept read-only for one-shot migration:
-        // DYNAMIC -> dynamic=true, any other entry -> dynamic=false + its seed ARGB.
-        val LEGACY_COLOR_SEED = stringPreferencesKey("color_seed")
         const val CRASH_REPORTING = "acra.enable"
     }
 
@@ -36,20 +31,11 @@ class SettingsRepository(private val context: Context) {
     // Dynamic defaults to true so a fresh install follows the wallpaper on Android 12+.
     // Below Android 12 the theme layer falls back to the baseline, so the default is harmless.
     // Seed color defaults to the Material 3 baseline purple.
-    // Migration: if the new keys are absent but the legacy color_seed exists, honor it once.
     val dynamicColor: Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[Keys.DYNAMIC_COLOR] ?: when (preferences[Keys.LEGACY_COLOR_SEED]) {
-                null -> true
-                "DYNAMIC" -> true
-                else -> false
-            }
-        }
+        .map { preferences -> preferences[Keys.DYNAMIC_COLOR] ?: true }
 
     val seedColor: Flow<Int> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[Keys.SEED_COLOR] ?: legacySeedToArgb(preferences[Keys.LEGACY_COLOR_SEED])
-        }
+        .map { preferences -> preferences[Keys.SEED_COLOR] ?: DEFAULT_SEED_ARGB }
 
     val crashReporting: Flow<Boolean> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -65,14 +51,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDynamicColor(enabled: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[Keys.DYNAMIC_COLOR] = enabled
-            preferences.remove(Keys.LEGACY_COLOR_SEED)
         }
     }
 
     suspend fun setSeedColor(argb: Int) {
         context.settingsDataStore.edit { preferences ->
             preferences[Keys.SEED_COLOR] = argb
-            preferences.remove(Keys.LEGACY_COLOR_SEED)
         }
     }
 
@@ -81,16 +65,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     companion object {
-        // Material 3 baseline seed (0xFF6750A4). Also the fallback for DEFAULT and unknown names.
+        // Material 3 baseline seed (0xFF6750A4).
         const val DEFAULT_SEED_ARGB = 0xFF6750A4.toInt()
-
-        fun legacySeedToArgb(name: String?): Int = when (name) {
-            "BLUE" -> 0xFF16A1E0.toInt()
-            "RED" -> 0xFFF44336.toInt()
-            "ORANGE" -> 0xFFFFA000.toInt()
-            "LIME" -> 0xFFAFB42B.toInt()
-            "EMERALD" -> 0xFF00A86B.toInt()
-            else -> DEFAULT_SEED_ARGB
-        }
     }
 }
