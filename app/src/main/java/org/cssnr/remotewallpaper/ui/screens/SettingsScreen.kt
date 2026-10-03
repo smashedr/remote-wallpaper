@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -113,7 +114,7 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_group_appearance),
                 tiles = listOf(
                     SettingsTile.Toggle(
-                        icon = rememberVectorPainter(Icons.Filled.Palette),
+                        icon = painterResource(R.drawable.md_wallpaper_slideshow_24px),
                         title = stringResource(R.string.settings_dynamic_color),
                         summary = stringResource(
                             if (DYNAMIC_SUPPORTED) {
