@@ -8,11 +8,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.cssnr.remotewallpaper.data.ColorSeed
 import org.cssnr.remotewallpaper.data.SettingsRepository
 
 data class SettingsState(
-    val colorSeed: ColorSeed = ColorSeed.DYNAMIC,
+    val dynamicColor: Boolean = true,
+    val seedColor: Int = SettingsRepository.DEFAULT_SEED_ARGB,
     val crashReporting: Boolean = true,
 )
 
@@ -21,11 +21,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val settingsRepository = SettingsRepository(application)
 
     val settings: StateFlow<SettingsState?> = combine(
-        settingsRepository.colorSeed,
+        settingsRepository.dynamicColor,
+        settingsRepository.seedColor,
         settingsRepository.crashReporting,
-    ) { colorSeed, crashReporting ->
+    ) { dynamicColor, seedColor, crashReporting ->
         SettingsState(
-            colorSeed = colorSeed,
+            dynamicColor = dynamicColor,
+            seedColor = seedColor,
             crashReporting = crashReporting,
         )
     }.stateIn(
@@ -34,9 +36,15 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         initialValue = null,
     )
 
-    fun setColorSeed(seed: ColorSeed) {
+    fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch {
-            settingsRepository.setColorSeed(seed)
+            settingsRepository.setDynamicColor(enabled)
+        }
+    }
+
+    fun setSeedColor(argb: Int) {
+        viewModelScope.launch {
+            settingsRepository.setSeedColor(argb)
         }
     }
 

@@ -3,62 +3,60 @@ package org.cssnr.remotewallpaper.ui.screens
 import android.content.Intent
 import android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.cssnr.remotewallpaper.R
-import org.cssnr.remotewallpaper.data.ColorSeed
+import org.cssnr.remotewallpaper.data.SettingsRepository
 import org.cssnr.remotewallpaper.ui.components.SettingsGroup
 import org.cssnr.remotewallpaper.ui.components.SettingsTile
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
-import org.cssnr.remotewallpaper.ui.theme.colorSchemeFor
 import org.cssnr.remotewallpaper.ui.viewmodel.SettingsState
 import org.cssnr.remotewallpaper.ui.viewmodel.SettingsViewModel
 
@@ -74,7 +72,8 @@ fun SettingsRoute(
     val current = settings ?: return
     SettingsScreen(
         settings = current,
-        onColorSeedChange = viewModel::setColorSeed,
+        onDynamicChange = viewModel::setDynamicColor,
+        onSeedColorChange = viewModel::setSeedColor,
         onCrashReportingChange = viewModel::setCrashReporting,
         onCrashReportingMoreInfo = {
             context.startActivity(
@@ -89,7 +88,8 @@ fun SettingsRoute(
 @Composable
 fun SettingsScreen(
     settings: SettingsState,
-    onColorSeedChange: (ColorSeed) -> Unit,
+    onDynamicChange: (Boolean) -> Unit,
+    onSeedColorChange: (Int) -> Unit,
     onCrashReportingChange: (Boolean) -> Unit,
     onCrashReportingMoreInfo: () -> Unit,
     onAboutClick: () -> Unit = {},
@@ -110,13 +110,29 @@ fun SettingsScreen(
             SettingsGroup(
                 title = stringResource(R.string.settings_group_appearance),
                 tiles = listOf(
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.Palette),
+                        title = stringResource(R.string.settings_dynamic_color),
+                        summary = stringResource(
+                            if (DYNAMIC_SUPPORTED) {
+                                R.string.settings_dynamic_color_summary
+                            } else {
+                                R.string.settings_dynamic_color_unavailable
+                            },
+                        ),
+                        checked = settings.dynamicColor && DYNAMIC_SUPPORTED,
+                        enabled = DYNAMIC_SUPPORTED,
+                        onCheckedChange = onDynamicChange,
+                    ),
                     SettingsTile.Custom(
                         icon = rememberVectorPainter(Icons.Filled.Palette),
-                        title = stringResource(R.string.settings_color_scheme),
+                        title = stringResource(R.string.settings_seed_color),
+                        summary = stringResource(R.string.settings_seed_color_summary),
                         content = {
-                            ColorSeedPicker(
-                                selected = settings.colorSeed,
-                                onSelected = onColorSeedChange,
+                            SeedColorPicker(
+                                seedArgb = settings.seedColor,
+                                enabled = !settings.dynamicColor || !DYNAMIC_SUPPORTED,
+                                onSeedColorChange = onSeedColorChange,
                             )
                         },
                     ),
@@ -190,138 +206,91 @@ fun SettingsScreen(
 
 private val CONTENT_BOTTOM_PADDING = 16.dp
 private val PICKER_SWATCH_SIZE = 36.dp
-private val PICKER_SWATCH_GAP = 8.dp
 private val PICKER_ROW_GAP = 6.dp
-private val PICKER_SELECTED_STROKE = 3.dp
-private val PICKER_UNSELECTED_STROKE = 1.dp
-private val PICKER_CHECK_SIZE = 18.dp
+private val PICKER_TRACK_HEIGHT = 40.dp
+private val PICKER_DISABLED_ALPHA = 0.38f
+
+private val DYNAMIC_SUPPORTED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 /**
- * The trailing control of the Appearance group: one swatch per [ColorSeed], with the selected
- * one carrying a ring so the choice is readable without relying on color alone.
+ * Rainbow hue picker: one M3 Slider over a hue gradient track plus a preview swatch.
  *
- * A seeded entry is drawn as its own seed color, which is the one thing the user is actually
- * picking between. [ColorSeed.DYNAMIC] has no seed of its own, so it previews the primary the
- * platform currently produces; below Android 12 there are no wallpaper colors to read and
- * [ColorSeed.DYNAMIC] resolves to the Material 3 baseline, so its swatch previews that baseline
- * instead. [ColorSeed.DEFAULT] is the baseline too, which makes the two identical there, so
- * [ColorSeed.DEFAULT] is left out of the picker entirely below Android 12 rather than being
- * offered as a second swatch that changes nothing, and the surviving [ColorSeed.DYNAMIC] swatch
- * is labeled for what it renders rather than for where it was meant to get its colors.
+ * Saturation and value are fixed at 1 so every stop is vivid, matching the old curated seeds.
+ * The DataStore write happens in [onValueChangeFinished], not on every drag frame.
+ * When [enabled] is false the Slider disables itself (M3 greys thumb/track) and the custom
+ * gradient + preview dim to [PICKER_DISABLED_ALPHA], matching SettingsTileRow's disabled alpha.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColorSeedPicker(
-    selected: ColorSeed,
-    onSelected: (ColorSeed) -> Unit,
+private fun SeedColorPicker(
+    seedArgb: Int,
+    enabled: Boolean,
+    onSeedColorChange: (Int) -> Unit,
 ) {
-    val darkTheme = isSystemInDarkTheme()
-    val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val baselineSwatch = colorSchemeFor(ColorSeed.DEFAULT, darkTheme).primary
-    val dynamicSwatch = if (dynamicSupported) {
-        colorSchemeFor(ColorSeed.DYNAMIC, darkTheme).primary
-    } else {
-        baselineSwatch
-    }
+    var hue by remember(seedArgb) { mutableFloatStateOf(colorToHue(Color(seedArgb))) }
+    val preview = hueToColor(hue)
+    val hex = String.format("#%06X", 0xFFFFFF and preview.toArgb())
 
     Column(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(PICKER_ROW_GAP),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = colorSeedLabel(selected, dynamicSupported),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(PICKER_SWATCH_GAP),
-            verticalArrangement = Arrangement.spacedBy(PICKER_SWATCH_GAP),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.alpha(if (enabled) 1f else PICKER_DISABLED_ALPHA),
         ) {
-            ColorSeed.entries
-                .filter { dynamicSupported || it != ColorSeed.DEFAULT }
-                .forEach { seed ->
-                    val swatch = when (seed) {
-                        ColorSeed.DYNAMIC -> dynamicSwatch
-                        ColorSeed.DEFAULT -> baselineSwatch
-                        else -> checkNotNull(seed.seed)
-                    }
-                    Swatch(
-                        color = swatch,
-                        selected = seed == selected,
-                        contentDescription = colorSeedLabel(seed, dynamicSupported),
-                        onClick = { onSelected(seed) },
-                    )
-                }
-        }
-    }
-}
-
-@Composable
-private fun colorSeedLabel(seed: ColorSeed, dynamicSupported: Boolean): String = when {
-    // Below Android 12 DYNAMIC has no wallpaper colors to read, so it produces the same baseline
-    // as DEFAULT. Naming it for what it actually renders keeps the one swatch offered honest
-    // instead of advertising a wallpaper the platform cannot give us.
-    seed == ColorSeed.DYNAMIC && !dynamicSupported ->
-        stringResource(R.string.settings_color_default)
-
-    else -> stringResource(
-        when (seed) {
-            ColorSeed.DYNAMIC -> R.string.settings_color_dynamic
-            ColorSeed.BLUE -> R.string.settings_color_blue
-            ColorSeed.DEFAULT -> R.string.settings_color_default
-            ColorSeed.RED -> R.string.settings_color_red
-            ColorSeed.ORANGE -> R.string.settings_color_orange
-            ColorSeed.LIME -> R.string.settings_color_lime
-            ColorSeed.EMERALD -> R.string.settings_color_emerald
-        },
-    )
-}
-
-@Composable
-private fun Swatch(
-    color: Color,
-    selected: Boolean,
-    contentDescription: String,
-    onClick: () -> Unit,
-) {
-    Box(
-        // clickable sits between background and border so the tap indication is drawn over the
-        // swatch fill and the selection ring is drawn over the tap indication. Modifiers later in
-        // the chain draw on top of the ones before them, so swapping border and clickable would
-        // let the ripple wash out the ring.
-        modifier = Modifier
-            .size(PICKER_SWATCH_SIZE)
-            .clip(CircleShape)
-            .background(color)
-            .clickable(onClick = onClick)
-            .border(
-                width = if (selected) {
-                    PICKER_SELECTED_STROKE
-                } else {
-                    PICKER_UNSELECTED_STROKE
-                },
-                color = if (selected) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = contentDescription,
-                tint = contentColorFor(color),
-                modifier = Modifier.size(PICKER_CHECK_SIZE),
+            Box(
+                modifier = Modifier
+                    .size(PICKER_SWATCH_SIZE)
+                    .clip(CircleShape)
+                    .background(preview),
             )
-        } else {
-            // The label still has to reach accessibility services on unselected swatches.
-            Box(modifier = Modifier.semantics { this.contentDescription = contentDescription })
+            Text(
+                text = hex,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(PICKER_TRACK_HEIGHT)
+                .clip(RoundedCornerShape(PICKER_TRACK_HEIGHT / 2))
+                .background(Brush.horizontalGradient(HUE_GRADIENT))
+                .alpha(if (enabled) 1f else PICKER_DISABLED_ALPHA),
+        ) {
+            Slider(
+                value = hue,
+                onValueChange = { hue = it },
+                onValueChangeFinished = { onSeedColorChange(hueToColor(hue).toArgb()) },
+                valueRange = 0f..360f,
+                enabled = enabled,
+                colors = SliderDefaults.colors(
+                    activeTrackColor = Color.Transparent,
+                    inactiveTrackColor = Color.Transparent,
+                ),
+            )
         }
     }
 }
+
+private val HUE_GRADIENT: List<Color> = (0..360 step 30).map { hueToColor(it.toFloat()) }
+
+private fun colorToHue(color: Color): Float {
+    val hsv = FloatArray(3)
+    android.graphics.Color.RGBToHSV(
+        (color.red * 255).toInt(),
+        (color.green * 255).toInt(),
+        (color.blue * 255).toInt(),
+        hsv,
+    )
+    return hsv[0]
+}
+
+private fun hueToColor(hue: Float): Color =
+    Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
 
 @Preview(showBackground = true)
 @Composable
@@ -329,10 +298,12 @@ fun SettingsScreenPreview() {
     RemoteWallpaperTheme {
         SettingsScreen(
             settings = SettingsState(
-                colorSeed = ColorSeed.DYNAMIC,
+                dynamicColor = false,
+                seedColor = SettingsRepository.DEFAULT_SEED_ARGB,
                 crashReporting = true,
             ),
-            onColorSeedChange = {},
+            onDynamicChange = {},
+            onSeedColorChange = {},
             onCrashReportingChange = {},
             onCrashReportingMoreInfo = {},
             onAboutClick = {},
