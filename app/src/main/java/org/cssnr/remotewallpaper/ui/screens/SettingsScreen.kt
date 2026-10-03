@@ -39,7 +39,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -55,7 +54,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.cssnr.remotewallpaper.R
 import org.cssnr.remotewallpaper.data.SettingsRepository
-import org.cssnr.remotewallpaper.ui.components.DISABLED_CONTENT_ALPHA
 import org.cssnr.remotewallpaper.ui.components.SettingsGroup
 import org.cssnr.remotewallpaper.ui.components.SettingsTile
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
@@ -131,6 +129,7 @@ fun SettingsScreen(
                         icon = rememberVectorPainter(Icons.Filled.Palette),
                         title = stringResource(R.string.settings_seed_color),
                         summary = stringResource(R.string.settings_seed_color_summary),
+                        enabled = !settings.dynamicColor || !DYNAMIC_SUPPORTED,
                         content = {
                             SeedColorPicker(
                                 seedHue = settings.seedHue,
@@ -219,9 +218,9 @@ private val DYNAMIC_SUPPORTED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
  *
  * The persisted value is the hue itself, so slider, preview, and theme all render
  * [seedColorForHue] of one number and can never disagree. The DataStore write happens in
- * [onValueChangeFinished], not on every drag frame.
- * When [enabled] is false the Slider disables itself (M3 greys thumb/track) and the custom
- * gradient + preview dim to [DISABLED_CONTENT_ALPHA], the same alpha disabled tiles use.
+ * `onValueChangeFinished`, not on every drag frame.
+ * [enabled] only switches the Slider's hit handling here; the row dims the whole tile
+ * (title included) through [SettingsTile.Custom.enabled], like the ParKing tiles do.
  */
 @Composable
 private fun SeedColorPicker(
@@ -241,7 +240,6 @@ private fun SeedColorPicker(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA),
         ) {
             Box(
                 modifier = Modifier
@@ -261,8 +259,7 @@ private fun SeedColorPicker(
                 .fillMaxWidth()
                 .height(PICKER_TRACK_HEIGHT)
                 .clip(RoundedCornerShape(PICKER_TRACK_HEIGHT / 2))
-                .background(Brush.horizontalGradient(HUE_GRADIENT))
-                .alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA),
+                .background(Brush.horizontalGradient(HUE_GRADIENT)),
         ) {
             Slider(
                 value = hue,
