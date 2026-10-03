@@ -128,7 +128,7 @@ The app is ready to use as soon as it is installed — no account, login or setu
 - **Offline first** — everything is stored locally with Room; works fully offline, no account or servers.
 - **Settings** — auto-open your last list on launch and toggle search categories.
 - **Material 3 UI** — built with Jetpack Compose; light and dark themes with dynamic Material You colors on Android 12+.
-- **Quick launch** — splash screen and startup routing straight to your last list.
+- **Quick launch** — startup routing straight to your last list.
 
 ### Planned
 

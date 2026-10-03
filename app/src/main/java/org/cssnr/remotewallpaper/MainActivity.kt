@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.cssnr.remotewallpaper.data.ColorSeed
 import org.cssnr.remotewallpaper.ui.RemoteWallpaperApp
@@ -19,18 +18,10 @@ import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
 
 class MainActivity : ComponentActivity() {
 
-    private val startupViewModel: org.cssnr.remotewallpaper.ui.viewmodel.StartupViewModel by viewModels()
     private val settingsViewModel: org.cssnr.remotewallpaper.ui.viewmodel.SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        // Settings live in DataStore, so the stored dynamic color choice is not readable on the
-        // first frame. Holding the splash until settings arrive stops the app from drawing the
-        // default palette and then repainting once the stored value lands.
-        splashScreen.setKeepOnScreenCondition {
-            startupViewModel.shouldKeepSplash.value || settingsViewModel.settings.value == null
-        }
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
