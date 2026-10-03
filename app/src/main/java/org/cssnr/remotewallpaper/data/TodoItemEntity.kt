@@ -9,7 +9,7 @@ import androidx.room3.PrimaryKey
     tableName = "todo_items",
     foreignKeys = [
         ForeignKey(
-            entity = _root_ide_package_.org.cssnr.remotewallpaper.data.RemoteWallpaperEntity::class,
+            entity = RemoteWallpaperEntity::class,
             parentColumns = ["id"],
             childColumns = ["listId"],
             onDelete = ForeignKey.CASCADE,

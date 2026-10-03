@@ -16,8 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.cssnr.remotewallpaper.data.ColorSeed
 import org.cssnr.remotewallpaper.ui.RemoteWallpaperApp
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
-import org.cssnr.remotewallpaper.ui.viewmodel.SettingsViewModel
-import org.cssnr.remotewallpaper.ui.viewmodel.StartupViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -36,12 +34,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
-            _root_ide_package_.org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme(
+            RemoteWallpaperTheme(
                 seed = settings?.colorSeed
-                    ?: _root_ide_package_.org.cssnr.remotewallpaper.data.ColorSeed.DYNAMIC
+                    ?: ColorSeed.DYNAMIC
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    _root_ide_package_.org.cssnr.remotewallpaper.ui.RemoteWallpaperApp()
+                    RemoteWallpaperApp()
                 }
             }
         }
@@ -51,7 +49,7 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true)
 @Composable
 fun RemoteWallpaperAppPreview() {
-    _root_ide_package_.org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme {
-        _root_ide_package_.org.cssnr.remotewallpaper.ui.RemoteWallpaperApp()
+    RemoteWallpaperTheme {
+        RemoteWallpaperApp()
     }
 }

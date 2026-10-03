@@ -51,7 +51,7 @@ class SettingsRepository(private val context: Context) {
     // a rename quietly resets anyone who had picked that entry. Keep the old names alive as
     // deprecated constants if an entry ever has to be renamed.
     val colorSeed: Flow<org.cssnr.remotewallpaper.data.ColorSeed> = context.settingsDataStore.data
-        .map { preferences -> _root_ide_package_.org.cssnr.remotewallpaper.data.ColorSeed.fromName(preferences[Keys.COLOR_SEED]) }
+        .map { preferences -> ColorSeed.fromName(preferences[Keys.COLOR_SEED]) }
 
     val crashReporting: Flow<Boolean> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->

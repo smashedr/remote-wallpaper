@@ -9,7 +9,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 @Database(
-    entities = [_root_ide_package_.org.cssnr.remotewallpaper.data.RemoteWallpaperEntity::class, _root_ide_package_.org.cssnr.remotewallpaper.data.TodoItemEntity::class],
+    entities = [RemoteWallpaperEntity::class, TodoItemEntity::class],
     version = 4,
     exportSchema = false,
 )

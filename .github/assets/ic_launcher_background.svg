@@ -1,19 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
   <defs>
-    <linearGradient id="bg" x1="20" y1="0" x2="88" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#43C6F8"/>
-      <stop offset="1" stop-color="#1478D6"/>
+    <!-- Sunset sky: electric violet -> orchid -> hot coral-pink -->
+    <linearGradient
+        id="sky"
+        gradientUnits="userSpaceOnUse"
+        x1="14" y1="0" x2="94" y2="108">
+      <stop offset="0" stop-color="#5B2BE0" />
+      <stop offset="0.5" stop-color="#B22BD9" />
+      <stop offset="1" stop-color="#FF4F8B" />
     </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.38"/>
-      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0.7" stop-color="#0A4FA0" stop-opacity="0"/>
-      <stop offset="1" stop-color="#0A4FA0" stop-opacity="0.35"/>
-    </linearGradient>
+
+    <!-- Soft light bloom behind the card -->
+    <radialGradient
+        id="glow"
+        gradientUnits="userSpaceOnUse"
+        cx="62" cy="44" r="62">
+      <stop offset="0" stop-color="#FFE6F7" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#FFE6F7" stop-opacity="0" />
+    </radialGradient>
   </defs>
-  <path d="M0,0 H108 V108 H0 Z" fill="url(#bg)"/>
-  <path d="M0,0 H108 V108 H0 Z" fill="url(#rim)"/>
-  <path d="M0,0 H108 V108 H0 Z" fill="url(#gloss)"/>
+
+  <path fill="url(#sky)" d="M0,0H108V108H0Z" />
+  <path fill="url(#glow)" d="M0,0H108V108H0Z" />
+
+  <!-- Layered ridges: echo the mountains inside the foreground -->
+  <path
+      fill="#3A0CA3"
+      fill-opacity="0.3"
+      d="M0,80 L16,69 L28,77 L46,62 L62,75 L80,64 L108,82 V108 H0 Z" />
+  <path
+      fill="#1F0A5C"
+      fill-opacity="0.4"
+      d="M0,95 L20,84 L36,93 L58,80 L76,92 L94,85 L108,91 V108 H0 Z" />
+
+  <!-- Sparkles -->
+  <path
+      fill="#FFFFFF"
+      fill-opacity="0.85"
+      d="M24,34 Q24.6,37.4 28,38 Q24.6,38.6 24,42 Q23.4,38.6 20,38 Q23.4,37.4 24,34 Z" />
+  <path
+      fill="#FFFFFF"
+      fill-opacity="0.7"
+      d="M88,26 Q88.4,28.6 91,29 Q88.4,29.4 88,32 Q87.6,29.4 85,29 Q87.6,28.6 88,26 Z" />
+  <path
+      fill="#FFFFFF"
+      fill-opacity="0.6"
+      d="M92,56 Q92.3,57.7 94,58 Q92.3,58.3 92,60 Q91.7,58.3 90,58 Q91.7,57.7 92,56 Z" />
+
 </svg>

@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.cssnr.remotewallpaper"
+        applicationId = "org.cssnr.remotewallpaper.comp"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

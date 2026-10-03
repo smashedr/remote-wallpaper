@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.map
 private val digitRuns = Regex("\\d+|\\D+")
 
 private val naturalComparator: Comparator<String> = Comparator { a, b ->
-    val aParts = _root_ide_package_.org.cssnr.remotewallpaper.data.digitRuns.findAll(a).map { it.value }.toList()
-    val bParts = _root_ide_package_.org.cssnr.remotewallpaper.data.digitRuns.findAll(b).map { it.value }.toList()
+    val aParts = digitRuns.findAll(a).map { it.value }.toList()
+    val bParts = digitRuns.findAll(b).map { it.value }.toList()
     val size = minOf(aParts.size, bParts.size)
     for (i in 0 until size) {
         val x = aParts[i]
@@ -29,7 +29,7 @@ private val naturalComparator: Comparator<String> = Comparator { a, b ->
 class RemoteWallpaperRepository(private val dao: org.cssnr.remotewallpaper.data.RemoteWallpaperDao) {
 
     fun observeLists(): Flow<List<org.cssnr.remotewallpaper.data.RemoteWallpaperEntity>> = dao.observeAll()
-        .map { lists -> lists.sortedWith(compareBy(_root_ide_package_.org.cssnr.remotewallpaper.data.naturalComparator, _root_ide_package_.org.cssnr.remotewallpaper.data.RemoteWallpaperEntity::name)) }
+        .map { lists -> lists.sortedWith(compareBy(naturalComparator, RemoteWallpaperEntity::name)) }
 
     fun observeList(id: Long): Flow<org.cssnr.remotewallpaper.data.RemoteWallpaperEntity?> = dao.observeById(id)
 
@@ -41,21 +41,21 @@ class RemoteWallpaperRepository(private val dao: org.cssnr.remotewallpaper.data.
                 if (aCategorized != bCategorized) {
                     return@sortedWith if (aCategorized) -1 else 1
                 }
-                val categoryCmp = _root_ide_package_.org.cssnr.remotewallpaper.data.naturalComparator.compare(a.category ?: "", b.category ?: "")
+                val categoryCmp = naturalComparator.compare(a.category ?: "", b.category ?: "")
                 if (categoryCmp != 0) return@sortedWith categoryCmp
-                _root_ide_package_.org.cssnr.remotewallpaper.data.naturalComparator.compare(a.text, b.text)
+                naturalComparator.compare(a.text, b.text)
             }
         }
 
     suspend fun addList(name: String) {
-        dao.insert(_root_ide_package_.org.cssnr.remotewallpaper.data.RemoteWallpaperEntity(name = name))
+        dao.insert(RemoteWallpaperEntity(name = name))
     }
 
     suspend fun addItem(listId: Long, text: String, category: String? = null) {
         val existing = dao.findItem(listId, text)
         if (existing == null) {
             dao.insertItem(
-                _root_ide_package_.org.cssnr.remotewallpaper.data.TodoItemEntity(
+                TodoItemEntity(
                     listId = listId,
                     text = text,
                     category = category

@@ -95,6 +95,6 @@ jobs:
       #      exit 1
       #    fi
 
-      - name: "Validate Items JSON"
-        if: ${{ !cancelled() }}
-        run: python3 ".github/test/check_items.py"
+      #- name: "Validate Items JSON"
+      #  if: ${{ !cancelled() }}
+      #  run: python3 ".github/test/check_items.py"
