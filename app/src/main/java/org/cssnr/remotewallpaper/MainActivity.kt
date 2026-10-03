@@ -4,44 +4,54 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.cssnr.remotewallpaper.data.ColorSeed
+import org.cssnr.remotewallpaper.ui.RemoteWallpaperApp
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
+import org.cssnr.remotewallpaper.ui.viewmodel.SettingsViewModel
+import org.cssnr.remotewallpaper.ui.viewmodel.StartupViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private val startupViewModel: org.cssnr.remotewallpaper.ui.viewmodel.StartupViewModel by viewModels()
+    private val settingsViewModel: org.cssnr.remotewallpaper.ui.viewmodel.SettingsViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Settings live in DataStore, so the stored dynamic color choice is not readable on the
+        // first frame. Holding the splash until settings arrive stops the app from drawing the
+        // default palette and then repainting once the stored value lands.
+        splashScreen.setKeepOnScreenCondition {
+            startupViewModel.shouldKeepSplash.value || settingsViewModel.settings.value == null
+        }
         enableEdgeToEdge()
         setContent {
-            RemoteWallpaperTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+            val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+            _root_ide_package_.org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme(
+                seed = settings?.colorSeed
+                    ?: _root_ide_package_.org.cssnr.remotewallpaper.data.ColorSeed.DYNAMIC
+            ) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    _root_ide_package_.org.cssnr.remotewallpaper.ui.RemoteWallpaperApp()
                 }
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    RemoteWallpaperTheme {
-        Greeting("Android")
+fun RemoteWallpaperAppPreview() {
+    _root_ide_package_.org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme {
+        _root_ide_package_.org.cssnr.remotewallpaper.ui.RemoteWallpaperApp()
     }
 }
