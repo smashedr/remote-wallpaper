@@ -1,5 +1,11 @@
 package org.cssnr.remotewallpaper.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.only
@@ -38,7 +44,15 @@ fun RemoteWallpaperApp(
             // it is on top, which stops the user switching tabs from a screen meant to be popped back
             // from. An empty bottomBar also makes Scaffold hand the navigation bar insets to the
             // content slot itself, since there is no bar left to consume them.
-            if (selectedDestination != null) {
+            // AnimatedVisibility keeps the bar laid out while it slides away, so the Scaffold
+            // content padding animates with it instead of jumping the moment navigation starts.
+            AnimatedVisibility(
+                visible = selectedDestination != null,
+                enter = slideInVertically(animationSpec = tween(300)) { it } +
+                    fadeIn(animationSpec = tween(300)),
+                exit = slideOutVertically(animationSpec = tween(300)) { it } +
+                    fadeOut(animationSpec = tween(300)),
+            ) {
                 NavigationBar {
                     topLevelDestinations.forEach { destination ->
                         val selected = destination == selectedDestination
