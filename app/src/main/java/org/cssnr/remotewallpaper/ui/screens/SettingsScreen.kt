@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.cssnr.remotewallpaper.R
 import org.cssnr.remotewallpaper.data.SettingsRepository
+import org.cssnr.remotewallpaper.ui.components.DISABLED_CONTENT_ALPHA
 import org.cssnr.remotewallpaper.ui.components.SettingsGroup
 import org.cssnr.remotewallpaper.ui.components.SettingsTile
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
@@ -208,17 +209,16 @@ private val CONTENT_BOTTOM_PADDING = 16.dp
 private val PICKER_SWATCH_SIZE = 36.dp
 private val PICKER_ROW_GAP = 6.dp
 private val PICKER_TRACK_HEIGHT = 40.dp
-private val PICKER_DISABLED_ALPHA = 0.38f
 
 private val DYNAMIC_SUPPORTED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 /**
  * Rainbow hue picker: one M3 Slider over a hue gradient track plus a preview swatch.
  *
- * Saturation and value are fixed at 1 so every stop is vivid, matching the old curated seeds.
+ * Saturation and value are fixed at 1 so every stop is vivid.
  * The DataStore write happens in [onValueChangeFinished], not on every drag frame.
  * When [enabled] is false the Slider disables itself (M3 greys thumb/track) and the custom
- * gradient + preview dim to [PICKER_DISABLED_ALPHA], matching SettingsTileRow's disabled alpha.
+ * gradient + preview dim to [DISABLED_CONTENT_ALPHA], the same alpha disabled tiles use.
  */
 @Composable
 private fun SeedColorPicker(
@@ -238,7 +238,7 @@ private fun SeedColorPicker(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.alpha(if (enabled) 1f else PICKER_DISABLED_ALPHA),
+            modifier = Modifier.alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA),
         ) {
             Box(
                 modifier = Modifier
@@ -259,7 +259,7 @@ private fun SeedColorPicker(
                 .height(PICKER_TRACK_HEIGHT)
                 .clip(RoundedCornerShape(PICKER_TRACK_HEIGHT / 2))
                 .background(Brush.horizontalGradient(HUE_GRADIENT))
-                .alpha(if (enabled) 1f else PICKER_DISABLED_ALPHA),
+                .alpha(if (enabled) 1f else DISABLED_CONTENT_ALPHA),
         ) {
             Slider(
                 value = hue,

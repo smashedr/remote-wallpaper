@@ -282,4 +282,4 @@ private val GROUP_MARGIN = 16.dp
 private val GROUP_TITLE_START_PADDING = 8.dp
 private val GROUP_TITLE_TOP_PADDING = 26.dp
 private val GROUP_TITLE_BOTTOM_PADDING = 10.dp
-private const val DISABLED_CONTENT_ALPHA = 0.38f
+internal const val DISABLED_CONTENT_ALPHA = 0.38f
