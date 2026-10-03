@@ -1,6 +1,8 @@
 # Agent Guide
 
-TODO and Grocery List App using Jetpack Compose, Material 3 and Room 3.
+Jetpack Compose and Material Design 3 You **ground-up re-write** of [remote-wallpaper-android](https://github.com/cssnr/remote-wallpaper-android).
+
+Local Source Code: C:\Users\Shane\AndroidStudioProjects\RemoteWallpaper
 
 - `app/` - Android app source
 - `gradle/libs.versions.toml` - Library versions
