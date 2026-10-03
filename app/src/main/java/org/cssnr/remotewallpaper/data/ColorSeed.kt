@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
  */
 enum class ColorSeed(val seed: Color?) {
     DYNAMIC(null),
-    TODO_LIST(Color(0xFF16A1E0)),
+    BLUE(Color(0xFF16A1E0)),
     DEFAULT(null),
     RED(Color(0xFFF44336)),
     ORANGE(Color(0xFFFFA000)),

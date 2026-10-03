@@ -12,9 +12,6 @@ import org.cssnr.remotewallpaper.data.ColorSeed
 import org.cssnr.remotewallpaper.data.SettingsRepository
 
 data class SettingsState(
-    val autoOpenLastList: Boolean = true,
-    val showSearchCategories: Boolean = true,
-    val fullWidthStrikethrough: Boolean = false,
     val colorSeed: ColorSeed = ColorSeed.DYNAMIC,
     val crashReporting: Boolean = true,
 )
@@ -24,16 +21,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val settingsRepository = SettingsRepository(application)
 
     val settings: StateFlow<SettingsState?> = combine(
-        settingsRepository.autoOpenLastList,
-        settingsRepository.showSearchCategories,
-        settingsRepository.fullWidthStrikethrough,
         settingsRepository.colorSeed,
         settingsRepository.crashReporting,
-    ) { autoOpenLastList, showSearchCategories, fullWidthStrikethrough, colorSeed, crashReporting ->
+    ) { colorSeed, crashReporting ->
         SettingsState(
-            autoOpenLastList = autoOpenLastList,
-            showSearchCategories = showSearchCategories,
-            fullWidthStrikethrough = fullWidthStrikethrough,
             colorSeed = colorSeed,
             crashReporting = crashReporting,
         )
@@ -42,24 +33,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         started = SharingStarted.Eagerly,
         initialValue = null,
     )
-
-    fun setAutoOpenLastList(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.setAutoOpenLastList(enabled)
-        }
-    }
-
-    fun setShowSearchCategories(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.setShowSearchCategories(enabled)
-        }
-    }
-
-    fun setFullWidthStrikethrough(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.setFullWidthStrikethrough(enabled)
-        }
-    }
 
     fun setColorSeed(seed: ColorSeed) {
         viewModelScope.launch {

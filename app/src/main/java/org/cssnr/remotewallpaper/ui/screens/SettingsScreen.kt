@@ -145,9 +145,9 @@ fun SettingsScreen(
                 tiles = listOf(
                     SettingsTile.Link(
                         icon = rememberVectorPainter(Icons.Filled.Info),
-                        title = stringResource(R.string.about_todolist, appName),
+                        title = stringResource(R.string.about_app, appName),
                         summary = stringResource(
-                            R.string.about_todolist_summary,
+                            R.string.about_app_summary,
                             appName,
                             org.cssnr.remotewallpaper.BuildConfig.VERSION_NAME,
                         ),
@@ -267,7 +267,7 @@ private fun colorSeedLabel(seed: ColorSeed, dynamicSupported: Boolean): String =
     else -> stringResource(
         when (seed) {
             ColorSeed.DYNAMIC -> R.string.settings_color_dynamic
-            ColorSeed.TODO_LIST -> R.string.settings_color_todolist
+            ColorSeed.BLUE -> R.string.settings_color_blue
             ColorSeed.DEFAULT -> R.string.settings_color_default
             ColorSeed.RED -> R.string.settings_color_red
             ColorSeed.ORANGE -> R.string.settings_color_orange
