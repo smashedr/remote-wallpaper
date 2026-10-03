@@ -12,7 +12,7 @@ import org.cssnr.remotewallpaper.data.SettingsRepository
 
 data class SettingsState(
     val dynamicColor: Boolean = true,
-    val seedColor: Int = SettingsRepository.DEFAULT_SEED_ARGB,
+    val seedHue: Float = SettingsRepository.DEFAULT_SEED_HUE,
     val crashReporting: Boolean = true,
 )
 
@@ -22,12 +22,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     val settings: StateFlow<SettingsState?> = combine(
         settingsRepository.dynamicColor,
-        settingsRepository.seedColor,
+        settingsRepository.seedHue,
         settingsRepository.crashReporting,
-    ) { dynamicColor, seedColor, crashReporting ->
+    ) { dynamicColor, seedHue, crashReporting ->
         SettingsState(
             dynamicColor = dynamicColor,
-            seedColor = seedColor,
+            seedHue = seedHue,
             crashReporting = crashReporting,
         )
     }.stateIn(
@@ -42,9 +42,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun setSeedColor(argb: Int) {
+    fun setSeedHue(hue: Float) {
         viewModelScope.launch {
-            settingsRepository.setSeedColor(argb)
+            settingsRepository.setSeedHue(hue)
         }
     }
 

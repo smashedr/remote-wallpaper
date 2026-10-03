@@ -37,15 +37,27 @@ fun colorSchemeFor(dynamic: Boolean, seedColor: Color, darkTheme: Boolean): Colo
     else -> rememberDynamicColorScheme(seedColor = seedColor, isDark = darkTheme)
 }
 
+/**
+ * The vivid seed color for a hue on the picker ramp (saturation and value fixed at 1).
+ * Slider, preview, and theme all derive from the persisted hue through this one function,
+ * so the three can never disagree.
+ */
+fun seedColorForHue(hue: Float): Color =
+    Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
+
 @Composable
 fun RemoteWallpaperTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamic: Boolean = true,
-    seedColor: Color = Color(SettingsRepository.DEFAULT_SEED_ARGB),
+    seedHue: Float = SettingsRepository.DEFAULT_SEED_HUE,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = colorSchemeFor(dynamic = dynamic, seedColor = seedColor, darkTheme = darkTheme),
+        colorScheme = colorSchemeFor(
+            dynamic = dynamic,
+            seedColor = seedColorForHue(seedHue),
+            darkTheme = darkTheme,
+        ),
         typography = Typography,
         content = content,
     )

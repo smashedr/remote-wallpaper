@@ -3,8 +3,8 @@ version: "3"
 
 vars:
   GRADLEW: 'gradlew{{if eq OS "windows"}}.bat{{end}}'
-  PACKAGE: org.cssnr.remotewallpaper.dev
-  ACTIVITY: org.cssnr.remotewallpaper.MainActivity
+  PACKAGE: org.cssnr.remotewallpaper.comp.dev
+  ACTIVITY: org.cssnr.remotewallpaper.comp.MainActivity
 
 tasks:
   check:

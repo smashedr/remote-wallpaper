@@ -10,7 +10,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.cssnr.remotewallpaper.data.SettingsRepository
@@ -28,8 +27,7 @@ class MainActivity : ComponentActivity() {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
             RemoteWallpaperTheme(
                 dynamic = settings?.dynamicColor ?: true,
-                seedColor = settings?.seedColor?.let { Color(it) }
-                    ?: Color(SettingsRepository.DEFAULT_SEED_ARGB),
+                seedHue = settings?.seedHue ?: SettingsRepository.DEFAULT_SEED_HUE,
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     RemoteWallpaperApp()

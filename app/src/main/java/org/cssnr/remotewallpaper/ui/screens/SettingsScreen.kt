@@ -58,6 +58,7 @@ import org.cssnr.remotewallpaper.ui.components.DISABLED_CONTENT_ALPHA
 import org.cssnr.remotewallpaper.ui.components.SettingsGroup
 import org.cssnr.remotewallpaper.ui.components.SettingsTile
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
+import org.cssnr.remotewallpaper.ui.theme.seedColorForHue
 import org.cssnr.remotewallpaper.ui.viewmodel.SettingsState
 import org.cssnr.remotewallpaper.ui.viewmodel.SettingsViewModel
 
@@ -74,7 +75,7 @@ fun SettingsRoute(
     SettingsScreen(
         settings = current,
         onDynamicChange = viewModel::setDynamicColor,
-        onSeedColorChange = viewModel::setSeedColor,
+        onSeedHueChange = viewModel::setSeedHue,
         onCrashReportingChange = viewModel::setCrashReporting,
         onCrashReportingMoreInfo = {
             context.startActivity(
@@ -90,7 +91,7 @@ fun SettingsRoute(
 fun SettingsScreen(
     settings: SettingsState,
     onDynamicChange: (Boolean) -> Unit,
-    onSeedColorChange: (Int) -> Unit,
+    onSeedHueChange: (Float) -> Unit,
     onCrashReportingChange: (Boolean) -> Unit,
     onCrashReportingMoreInfo: () -> Unit,
     onAboutClick: () -> Unit = {},
@@ -131,9 +132,9 @@ fun SettingsScreen(
                         summary = stringResource(R.string.settings_seed_color_summary),
                         content = {
                             SeedColorPicker(
-                                seedArgb = settings.seedColor,
+                                seedHue = settings.seedHue,
                                 enabled = !settings.dynamicColor || !DYNAMIC_SUPPORTED,
-                                onSeedColorChange = onSeedColorChange,
+                                onSeedHueChange = onSeedHueChange,
                             )
                         },
                     ),
@@ -215,19 +216,20 @@ private val DYNAMIC_SUPPORTED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 /**
  * Rainbow hue picker: one M3 Slider over a hue gradient track plus a preview swatch.
  *
- * Saturation and value are fixed at 1 so every stop is vivid.
- * The DataStore write happens in [onValueChangeFinished], not on every drag frame.
+ * The persisted value is the hue itself, so slider, preview, and theme all render
+ * [seedColorForHue] of one number and can never disagree. The DataStore write happens in
+ * [onValueChangeFinished], not on every drag frame.
  * When [enabled] is false the Slider disables itself (M3 greys thumb/track) and the custom
  * gradient + preview dim to [DISABLED_CONTENT_ALPHA], the same alpha disabled tiles use.
  */
 @Composable
 private fun SeedColorPicker(
-    seedArgb: Int,
+    seedHue: Float,
     enabled: Boolean,
-    onSeedColorChange: (Int) -> Unit,
+    onSeedHueChange: (Float) -> Unit,
 ) {
-    var hue by remember(seedArgb) { mutableFloatStateOf(colorToHue(Color(seedArgb))) }
-    val preview = hueToColor(hue)
+    var hue by remember(seedHue) { mutableFloatStateOf(seedHue) }
+    val preview = seedColorForHue(hue)
     val hex = String.format("#%06X", 0xFFFFFF and preview.toArgb())
 
     Column(
@@ -264,7 +266,7 @@ private fun SeedColorPicker(
             Slider(
                 value = hue,
                 onValueChange = { hue = it },
-                onValueChangeFinished = { onSeedColorChange(hueToColor(hue).toArgb()) },
+                onValueChangeFinished = { onSeedHueChange(hue) },
                 valueRange = 0f..360f,
                 enabled = enabled,
                 colors = SliderDefaults.colors(
@@ -276,21 +278,7 @@ private fun SeedColorPicker(
     }
 }
 
-private val HUE_GRADIENT: List<Color> = (0..360 step 30).map { hueToColor(it.toFloat()) }
-
-private fun colorToHue(color: Color): Float {
-    val hsv = FloatArray(3)
-    android.graphics.Color.RGBToHSV(
-        (color.red * 255).toInt(),
-        (color.green * 255).toInt(),
-        (color.blue * 255).toInt(),
-        hsv,
-    )
-    return hsv[0]
-}
-
-private fun hueToColor(hue: Float): Color =
-    Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
+private val HUE_GRADIENT: List<Color> = (0..360 step 30).map { seedColorForHue(it.toFloat()) }
 
 @Preview(showBackground = true)
 @Composable
@@ -299,11 +287,11 @@ fun SettingsScreenPreview() {
         SettingsScreen(
             settings = SettingsState(
                 dynamicColor = false,
-                seedColor = SettingsRepository.DEFAULT_SEED_ARGB,
+                seedHue = SettingsRepository.DEFAULT_SEED_HUE,
                 crashReporting = true,
             ),
             onDynamicChange = {},
-            onSeedColorChange = {},
+            onSeedHueChange = {},
             onCrashReportingChange = {},
             onCrashReportingMoreInfo = {},
             onAboutClick = {},

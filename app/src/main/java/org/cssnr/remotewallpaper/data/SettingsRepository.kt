@@ -7,7 +7,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +20,7 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
-        val SEED_COLOR = intPreferencesKey("seed_color")
+        val SEED_HUE = floatPreferencesKey("seed_hue")
         const val CRASH_REPORTING = "acra.enable"
     }
 
@@ -30,12 +30,13 @@ class SettingsRepository(private val context: Context) {
 
     // Dynamic defaults to true so a fresh install follows the wallpaper on Android 12+.
     // Below Android 12 the theme layer falls back to the baseline, so the default is harmless.
-    // Seed color defaults to the Material 3 baseline purple.
+    // The static seed is a hue on the vivid ramp; the default is the hue of the Material 3
+    // baseline purple, so the slider, preview, and theme all agree on one value.
     val dynamicColor: Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.DYNAMIC_COLOR] ?: true }
 
-    val seedColor: Flow<Int> = context.settingsDataStore.data
-        .map { preferences -> preferences[Keys.SEED_COLOR] ?: DEFAULT_SEED_ARGB }
+    val seedHue: Flow<Float> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.SEED_HUE] ?: DEFAULT_SEED_HUE }
 
     val crashReporting: Flow<Boolean> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -54,9 +55,9 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun setSeedColor(argb: Int) {
+    suspend fun setSeedHue(hue: Float) {
         context.settingsDataStore.edit { preferences ->
-            preferences[Keys.SEED_COLOR] = argb
+            preferences[Keys.SEED_HUE] = hue
         }
     }
 
@@ -65,7 +66,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     companion object {
-        // Material 3 baseline seed (0xFF6750A4).
-        const val DEFAULT_SEED_ARGB = 0xFF6750A4.toInt()
+        // Hue of the Material 3 baseline purple (#6750A4) on the vivid (S=V=1) ramp.
+        const val DEFAULT_SEED_HUE = 256.43f
     }
 }
