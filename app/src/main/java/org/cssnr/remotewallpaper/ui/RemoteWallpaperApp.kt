@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -14,112 +11,66 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navigation
-import org.cssnr.remotewallpaper.ui.navigation.About
-import org.cssnr.remotewallpaper.ui.navigation.Home
-import org.cssnr.remotewallpaper.ui.navigation.HomeSection
-import org.cssnr.remotewallpaper.ui.navigation.Settings
-import org.cssnr.remotewallpaper.ui.screens.AboutRoute
-import org.cssnr.remotewallpaper.ui.screens.HomeScreen
-import org.cssnr.remotewallpaper.ui.screens.SettingsRoute
-
-enum class Destination(
-    val route: Any,
-    val label: String,
-    val icon: ImageVector,
-) {
-    HOME(HomeSection, "Home", Icons.Filled.Home),
-    SETTINGS(Settings, "Settings", Icons.Filled.Settings),
-}
+import org.cssnr.remotewallpaper.ui.navigation.RemoteWallpaperNavHost
+import org.cssnr.remotewallpaper.ui.navigation.navigateToTopLevel
+import org.cssnr.remotewallpaper.ui.navigation.topLevelDestinations
 
 @Composable
-fun RemoteWallpaperApp() {
-    val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
-
-    val isFullPageTool = currentDestination?.hasRoute<About>() == true
+fun RemoteWallpaperApp(
+    navController: NavHostController = rememberNavController(),
+) {
+    val currentEntry = navController.currentBackStackEntryAsState().value
+    val selectedDestination =
+        topLevelDestinations.firstOrNull { it.isCurrent(currentEntry?.destination) }
 
     Scaffold(
+        // The top inset is left out because every screen draws its own TopAppBar, which consumes
+        // it. Handing it out here as well would push the app bar down twice.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets
             .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
         bottomBar = {
-            if (!isFullPageTool) {
+            // Only top level destinations show the bar. About is not one, so the bar goes away while
+            // it is on top, which stops the user switching tabs from a screen meant to be popped back
+            // from. An empty bottomBar also makes Scaffold hand the navigation bar insets to the
+            // content slot itself, since there is no bar left to consume them.
+            if (selectedDestination != null) {
                 NavigationBar {
-                    Destination.entries.forEach { destination ->
-                        val selected = currentDestination?.hierarchy
-                            ?.any { it.hasRoute(destination.route::class) } == true
+                    topLevelDestinations.forEach { destination ->
+                        val selected = destination == selectedDestination
                         NavigationBarItem(
                             selected = selected,
-                            onClick = {
-                                when (destination) {
-                                    Destination.HOME -> {
-                                        if (currentDestination?.hasRoute<Home>() != true) {
-                                            val poppedSettings = navController
-                                                .popBackStack<Settings>(inclusive = true)
-                                            if (!poppedSettings) {
-                                                navController.navigate(Home) {
-                                                    popUpTo(navController.graph.findStartDestination().id)
-                                                    launchSingleTop = true
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    Destination.SETTINGS -> {
-                                        if (currentDestination?.hasRoute<Settings>() != true) {
-                                            navController.navigate(destination.route) {
-                                                launchSingleTop = true
-                                            }
-                                        }
-                                    }
-                                }
-                            },
+                            onClick = { navController.navigateToTopLevel(destination) },
                             icon = {
                                 Icon(
-                                    imageVector = destination.icon,
-                                    contentDescription = destination.label,
+                                    imageVector = if (selected) {
+                                        destination.selectedIcon
+                                    } else {
+                                        destination.unselectedIcon
+                                    },
+                                    // The label below already carries the name, so repeating it here
+                                    // would have it announced twice.
+                                    contentDescription = null,
                                 )
                             },
-                            label = { Text(destination.label) },
+                            label = { Text(stringResource(destination.labelRes)) },
                         )
                     }
                 }
             }
         },
     ) { innerPadding ->
-        NavHost(
+        RemoteWallpaperNavHost(
             navController = navController,
-            startDestination = HomeSection,
+            // Consuming the insets the Scaffold already turned into padding stops every screen
+            // below from applying them a second time.
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
-        ) {
-            navigation<HomeSection>(startDestination = Home) {
-                composable<Home> {
-                    HomeScreen()
-                }
-            }
-            composable<Settings> {
-                SettingsRoute(
-                    onNavigateToAbout = { navController.navigate(About) }
-                )
-            }
-            composable<About> {
-                AboutRoute(
-                    onBack = { navController.navigateUp() },
-                )
-            }
-        }
+        )
     }
 }

@@ -11,6 +11,10 @@
     <string name="acra_disable_confirm">Disable</string>
     <string name="acra_disable_cancel">Cancel</string>
 
+    <!-- Navigation -->
+    <string name="home">Home</string>
+    <string name="back">Back</string>
+
     <!-- Settings -->
     <string name="settings">Settings</string>
     <string name="settings_group_application">Application</string>
