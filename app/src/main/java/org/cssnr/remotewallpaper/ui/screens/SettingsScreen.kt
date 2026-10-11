@@ -172,6 +172,7 @@ fun SettingsScreen(
                             R.string.about_app_summary,
                             appName,
                             org.cssnr.remotewallpaper.BuildConfig.VERSION_NAME,
+                            org.cssnr.remotewallpaper.BuildConfig.VERSION_CODE,
                         ),
                         onClick = onAboutClick,
                     ),
