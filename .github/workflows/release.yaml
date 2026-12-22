@@ -11,8 +11,8 @@ concurrency:
 
 env:
   key_name: remotepaper-release
-  package_name: org.cssnr.remotewallpaper
-  acra_id: 2
+  package_name: org.cssnr.remotewallpaper.comp
+  #acra_id: 2
 
 jobs:
   release:
@@ -171,18 +171,18 @@ jobs:
           name: mapping
           path: ${{ env.mapping_file }}
 
-      - name: "Create Version in Acrarium"
-        if: ${{ env.acra_id }}
-        continue-on-error: true
-        env:
-          summary_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          acrarium_url: ${{ secrets.ACRARIUM_HOST }}/api/apps/${{ env.acra_id }}/version/upload/${{ github.run_number }}?name=${{ github.ref_name }}
-        run: |
-          echo -n "See: ${{ env.summary_url }}" | curl -m 120 \
-            -H "Content-Type: text/plain" \
-            -u "${{ secrets.ACRARIUM_USER }}:${{ secrets.ACRARIUM_PASS }}" \
-            --data-binary @- \
-            "${{ env.acrarium_url }}"
+      #- name: "Create Version in Acrarium"
+      #  if: ${{ env.acra_id }}
+      #  continue-on-error: true
+      #  env:
+      #    summary_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      #    acrarium_url: ${{ secrets.ACRARIUM_HOST }}/api/apps/${{ env.acra_id }}/version/upload/${{ github.run_number }}?name=${{ github.ref_name }}
+      #  run: |
+      #    echo -n "See: ${{ env.summary_url }}" | curl -m 120 \
+      #      -H "Content-Type: text/plain" \
+      #      -u "${{ secrets.ACRARIUM_USER }}:${{ secrets.ACRARIUM_PASS }}" \
+      #      --data-binary @- \
+      #      "${{ env.acrarium_url }}"
 
       - name: "Upload APK to Artifacts"
         uses: actions/upload-artifact@v7
