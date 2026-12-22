@@ -9,10 +9,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.cssnr.remotewallpaper.data.SettingsRepository
+import org.cssnr.remotewallpaper.data.ThemeMode
 
 data class SettingsState(
     val dynamicColor: Boolean = true,
     val seedHue: Float = SettingsRepository.DEFAULT_SEED_HUE,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val pureBlack: Boolean = false,
     val crashReporting: Boolean = true,
     val crashDisableCount: Int = 0,
 )
@@ -22,16 +25,28 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val settingsRepository = SettingsRepository(application)
 
     val settings: StateFlow<SettingsState?> = combine(
-        settingsRepository.dynamicColor,
-        settingsRepository.seedHue,
-        settingsRepository.crashReporting,
-        settingsRepository.crashDisableCount,
-    ) { dynamicColor, seedHue, crashReporting, crashDisableCount ->
+        combine(
+            settingsRepository.dynamicColor,
+            settingsRepository.seedHue,
+            settingsRepository.themeMode,
+        ) { dynamicColor, seedHue, themeMode ->
+            Triple(dynamicColor, seedHue, themeMode)
+        },
+        combine(
+            settingsRepository.pureBlack,
+            settingsRepository.crashReporting,
+            settingsRepository.crashDisableCount,
+        ) { pureBlack, crashReporting, crashDisableCount ->
+            Triple(pureBlack, crashReporting, crashDisableCount)
+        },
+    ) { appearance, other ->
         SettingsState(
-            dynamicColor = dynamicColor,
-            seedHue = seedHue,
-            crashReporting = crashReporting,
-            crashDisableCount = crashDisableCount,
+            dynamicColor = appearance.first,
+            seedHue = appearance.second,
+            themeMode = appearance.third,
+            pureBlack = other.first,
+            crashReporting = other.second,
+            crashDisableCount = other.third,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -48,6 +63,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setSeedHue(hue: Float) {
         viewModelScope.launch {
             settingsRepository.setSeedHue(hue)
+        }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            settingsRepository.setThemeMode(mode)
+        }
+    }
+
+    fun setPureBlack(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setPureBlack(enabled)
         }
     }
 

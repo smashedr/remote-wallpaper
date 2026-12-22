@@ -3,6 +3,7 @@ package org.cssnr.remotewallpaper.ui.screens
 import android.content.Intent
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -54,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.cssnr.remotewallpaper.R
 import org.cssnr.remotewallpaper.data.SettingsRepository
+import org.cssnr.remotewallpaper.data.ThemeMode
 import org.cssnr.remotewallpaper.ui.components.SettingsGroup
 import org.cssnr.remotewallpaper.ui.components.SettingsTile
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
@@ -75,6 +82,8 @@ fun SettingsRoute(
         settings = current,
         onDynamicChange = viewModel::setDynamicColor,
         onSeedHueChange = viewModel::setSeedHue,
+        onThemeModeChange = viewModel::setThemeMode,
+        onPureBlackChange = viewModel::setPureBlack,
         onCrashReportingChange = viewModel::setCrashReporting,
         onCrashReportingDisable = viewModel::confirmCrashReportingDisable,
         onCrashReportingMoreInfo = {
@@ -92,6 +101,8 @@ fun SettingsScreen(
     settings: SettingsState,
     onDynamicChange: (Boolean) -> Unit,
     onSeedHueChange: (Float) -> Unit,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onPureBlackChange: (Boolean) -> Unit,
     onCrashReportingChange: (Boolean) -> Unit,
     onCrashReportingDisable: () -> Unit,
     onCrashReportingMoreInfo: () -> Unit,
@@ -99,6 +110,12 @@ fun SettingsScreen(
 ) {
     var showCrashReportingDialog by rememberSaveable { mutableStateOf(false) }
     val appName = stringResource(R.string.app_name)
+    val systemDark = isSystemInDarkTheme()
+    val effectiveDark = when (settings.themeMode) {
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.settings)) }) },
@@ -113,6 +130,25 @@ fun SettingsScreen(
             SettingsGroup(
                 title = stringResource(R.string.settings_group_appearance),
                 tiles = listOf(
+                    SettingsTile.Custom(
+                        icon = rememberVectorPainter(Icons.Filled.DarkMode),
+                        title = stringResource(R.string.settings_theme_mode),
+                        summary = stringResource(R.string.settings_theme_mode_summary),
+                        content = {
+                            ThemeModeSelector(
+                                selected = settings.themeMode,
+                                onSelect = onThemeModeChange,
+                            )
+                        },
+                    ),
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.Contrast),
+                        title = stringResource(R.string.settings_pure_black),
+                        summary = stringResource(R.string.settings_pure_black_summary),
+                        checked = settings.pureBlack,
+                        enabled = effectiveDark,
+                        onCheckedChange = onPureBlackChange,
+                    ),
                     SettingsTile.Toggle(
                         icon = painterResource(R.drawable.md_wallpaper_slideshow_24px),
                         title = stringResource(R.string.settings_dynamic_color),
@@ -286,6 +322,30 @@ private fun SeedColorPicker(
 
 private val HUE_GRADIENT: List<Color> = (0..360 step 30).map { seedColorForHue(it.toFloat()) }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemeModeSelector(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+) {
+    val options = listOf(
+        ThemeMode.SYSTEM to stringResource(R.string.settings_theme_system),
+        ThemeMode.DARK to stringResource(R.string.settings_theme_dark),
+        ThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
+    )
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, (mode, label) ->
+            SegmentedButton(
+                selected = selected == mode,
+                onClick = { onSelect(mode) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                icon = {},
+                label = { Text(label) },
+            )
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenPreview() {
@@ -294,10 +354,14 @@ fun SettingsScreenPreview() {
             settings = SettingsState(
                 dynamicColor = false,
                 seedHue = SettingsRepository.DEFAULT_SEED_HUE,
+                themeMode = ThemeMode.SYSTEM,
+                pureBlack = false,
                 crashReporting = true,
             ),
             onDynamicChange = {},
             onSeedHueChange = {},
+            onThemeModeChange = {},
+            onPureBlackChange = {},
             onCrashReportingChange = {},
             onCrashReportingDisable = {},
             onCrashReportingMoreInfo = {},
