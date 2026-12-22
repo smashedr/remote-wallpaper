@@ -10,7 +10,7 @@ Local Source Code: C:\Users\Shane\AndroidStudioProjects\RemoteWallpaper
 
 ## Android
 
-- applicationId = org.cssnr.remotewallpaper.dev
+- applicationId = org.cssnr.remotewallpaper.comp.dev
 - minSdk = 26
 - targetSdk = 37
 - compileSdk = 37

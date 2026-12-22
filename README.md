@@ -21,55 +21,50 @@
 > :rotating_light: **Free and Open-Source Android is under threat!**  
 > Google will turn Android into a locked-down platform, restricting your essential freedom to install apps of your choice. Make your voice heard – [Keep Android Open](https://keepandroidopen.org/).
 
-[![Language: Kotlin](https://img.shields.io/badge/Language-Kotlin-7f52ff?style=for-the-badge&logo=kotlin&color=16a1e0&labelColor=1e1e2e)](https://kotlinlang.org/)
-[![Toolkit: Jetpack Compose](https://img.shields.io/badge/Toolkit-Jetpack_Compose-4285f4?style=for-the-badge&logo=jetpack-compose&color=16a1e0&labelColor=1e1e2e)](https://developer.android.com/compose)
-[![Design: Material 3](https://img.shields.io/badge/Design-Material_3-000000?style=for-the-badge&logo=material-design&color=16a1e0&labelColor=1e1e2e)](https://m3.material.io/)
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-000000?style=for-the-badge&logo=gplv3&color=16a1e0&labelColor=1e1e2e)](#GPL-3.0-1-ov-file)
+# Remote Wallpaper Android
 
-<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/1.png">
-    <img alt="Screenshot" width="162" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/1.png"></a>
-<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/2.png">
-    <img alt="Screenshot" width="162" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/2.png"></a>
-<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/3.png">
-    <img alt="Screenshot" width="162" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/3.png"></a>
-<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/4.png">
-    <img alt="Screenshot" width="162" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/4.png"></a>
-<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/5.png">
-    <img alt="Screenshot" width="162" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/todolist/screenshots/5.png"></a>
-
-# RemoteWallpaper Android
-
-<a title="RemoteWallpaper Android" href="https://github.com/cssnr/remote-wallpaper-android" target="_blank">
-<img alt="RemoteWallpaper Android" align="right" width="128" height="auto" src="https://raw.githubusercontent.com/cssnr/remote-wallpaper-android/refs/heads/master/.github/assets/icon.svg"></a>
+<a title="Remote Wallpaper Android" href="https://cssnr.github.io/remote-wallpaper-android/" target="_blank">
+<img alt="Remote Wallpaper Android" align="right" width="128" height="auto" src="https://raw.githubusercontent.com/cssnr/remote-wallpaper-android/refs/heads/master/docs/assets/images/logo.png"></a>
 
 - [Install](#Install)
-- [Getting Started](#Getting-Started)
+- [Setup](#Setup)
 - [Features](#Features)
   - [Planned](#Planned)
+  - [Known Issues](#Known-Issues)
+- [Screenshots](#Screenshots)
 - [Support](#Support)
 - [Development](#Development)
   - [Android Studio](#Android-Studio)
   - [Command Line](#Command-Line)
 - [Contributing](#Contributing)
 
-An offline-first todo list app with a focus on grocery shopping.
+Remote Wallpaper Android Application.
 
-Built with Kotlin, Jetpack Compose, Material 3 and Room.
-All of your lists and items are stored locally on your device — no account, no ads, no servers.
+Set wallpaper from remote URLs at a defined interval.
+Supports any image link or links that redirect to an image.
 
-Start typing to search a built-in grocery catalog, add items to your lists,
-and check them off as you shop.
+Example Remotes:
 
-> [!NOTE]  
-> This app is in early release for testing.  
-> Please report any [Issues](https://github.com/cssnr/remote-wallpaper-android/issues) you find.
+- https://picsum.photos/4800/2400
+- https://images.cssnr.com/aviation
 
 ## Install
 
 [![Get on GitHub](https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/android/get80/github.png)](https://github.com/cssnr/remote-wallpaper-android/releases/latest/download/app-release.apk)
 [![Get on Obtainium](https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/android/get80/obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/cssnr/remote-wallpaper-android)
+[![Get on OpenApk](https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/android/get80/openapk.png)](https://www.openapk.net/remote-wallpaper-android/org.cssnr.remotewallpaper/)
 
-**Supports Android 8 (API 26) 2017+.**
+<details><summary>📲 Click to View QR Codes 📸 Supports Android 8 (API 26) 2017 +</summary>
+
+<br />
+
+[![QR Code](https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/qr-code-github.png)](https://github.com/cssnr/remote-wallpaper-android/releases/latest/download/app-release.apk)
+
+<br />
+
+[![QR Code](https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/qr-code-obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/cssnr/remote-wallpaper-android/)
+
+</details>
 
 [![Latest Release](https://img.shields.io/github/v/release/cssnr/remote-wallpaper-android?style=for-the-badge&logo=github&label=latest%20release&color=34A853)](https://github.com/cssnr/remote-wallpaper-android/releases/latest)
 [![Latest Pre-Release](https://img.shields.io/github/v/release/cssnr/remote-wallpaper-android?style=for-the-badge&logo=github&include_prereleases&label=pre-release&color=blue)](https://github.com/cssnr/remote-wallpaper-android/releases)
@@ -92,7 +87,7 @@ should take you to the settings area to allow installation if not already enable
 4. Download the Latest [app-release.apk](https://github.com/cssnr/remote-wallpaper-android/releases/latest/download/app-release.apk).
 5. Open the download apk in the app you selected in step #3.
 6. Choose Install and Accept any Play Protect notifications.
-7. The app is now installed. Proceed to the [Getting Started](#Getting-Started) section below.
+7. The app is now installed. Proceed to the [Setup](#Setup) section below.
 
 ---
 
@@ -101,58 +96,78 @@ should take you to the settings area to allow installation if not already enable
 _The GitHub APK has been registered with Google's [Android developer verification](https://developer.android.com/developer-verification)._
 
 ```
-C0:1C:7D:6A:93:DD:5B:87:2C:0C:1E:F2:0B:D4:17:6D:41:D6:7C:97:4B:97:39:8F:21:97:73:84:D5:DD:6A:F1
+69:49:A3:78:A6:30:92:86:32:20:D1:08:AD:66:FC:F3:FB:26:C3:47:28:2A:68:BE:F4:5F:05:30:0C:73:2B:D9
 ```
 
 [_How to Verify an APK Signature_](https://developer.android.com/tools/apksigner#usage-verify)
 
-## Getting Started
+## Setup
 
-The app is ready to use as soon as it is installed — no account, login or setup required.
+1. [Install](#Install) and open the app on your device.
+2. Select your update interval, screens to update, and initial remote.
+3. Click Set Wallpaper and Start to get the ball rolling.
+4. Or click Just Start the App and add a remote from the Remotes.
+5. Optionally, add the Widget to refresh from the home screen.
 
-1. [Install](#Install) and open the app.
-2. Tap the button to create your first list, for example "Groceries".
-3. Open the list and start typing in the search bar.
-4. Tap a suggestion to add an item to your list, or press Enter to add any custom text.
-5. Single-tap an item to mark it as done; tap the eye icon to hide or show completed items.
-6. Swipe an item to the right to reveal Edit and Delete actions.
+[![View Documentation](https://img.shields.io/badge/view_documentation-blue?style=for-the-badge&logo=quicklook)](https://cssnr.github.io/remote-wallpaper-android/)
 
 ## Features
 
-- **Find as you type** — searching instantly surfaces matching items from the built-in grocery catalog; you can also add any custom item.
-- **Single tap to complete** — tap an item to toggle it done or active, with a neat strike-through.
-- **Easily hide/show completed** — one tap on the eye icon filters out everything you have already picked up.
-- **Swipe to edit or delete** — swipe any item to the right to reveal Edit and Delete actions.
-- **Multiple lists** — create as many lists as you need, such as Groceries, Hardware or Chores.
-- **Grouped by category** — items are automatically grouped under grocery categories like Bakery and Dairy & Eggs.
-- **Offline first** — everything is stored locally with Room; works fully offline, no account or servers.
-- **Settings** — auto-open your last list on launch and toggle search categories.
-- **Material 3 UI** — built with Jetpack Compose; light and dark themes with dynamic Material You colors on Android 12+.
-- **Quick launch** — startup routing straight to your last list.
+- Add any remote that redirects to a random image.
+- Automatically rotate at configurable intervals.
+- Widget with refresh button and updated time.
+- History of all wallpaper used with links.
+- Option to crop wallpaper for device.
+- Supports HTTP Caching.
 
 ### Planned
 
-- Reorder items within a list.
-- Rename and delete lists.
-- Search across all lists.
-- Quantities and prices for grocery items.
-- Backup and restore.
+- Option to Cycle Through Remotes.
+- Image Effects; Blur, Grayscale, etc.
+- JSON Result Parser with Custom keys.
 
-_Note: This list was AI generated..._
+[![Request Feature](https://img.shields.io/badge/request_feature-brightgreen?style=for-the-badge&logo=rocket&logoColor=white)](https://github.com/cssnr/remote-wallpaper-android/issues/new?template=1-feature.yaml)
 
-[![Request Feature](https://img.shields.io/badge/request_feature-brightgreen?style=for-the-badge&logo=rocket&logoColor=white)](https://github.com/cssnr/remote-wallpaper-android/issues/new)
+### Known Issues
+
+- The wallpaper cropping may not work as expected.
+- Updates are done on intervals, not at specific times.
+
 [![Report Issue](https://img.shields.io/badge/report_issue-red?style=for-the-badge&logo=southwestairlines&logoColor=white)](https://github.com/cssnr/remote-wallpaper-android/issues)
 
+## Screenshots
+
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/1.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/1.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/2.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/2.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/3.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/3.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/4.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/4.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/5.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/5.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/6.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/6.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/7.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/7.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/8.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/8.jpg"></a>
+<a title="Screenshot" href="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/9.jpg">
+    <img alt="Screenshot" src="https://raw.githubusercontent.com/smashedr/repo-images/refs/heads/master/remote-wallpaper/screenshots/9.jpg"></a>
+
 ## Support
+
+[![View Documentation](https://img.shields.io/badge/view_documentation-blue?style=for-the-badge&logo=quicklook)](https://cssnr.github.io/remote-wallpaper-android/support/)
 
 If you run into any issues or need help getting started, please do one of the following:
 
 - Report an Issue: <https://github.com/cssnr/remote-wallpaper-android/issues>
 - Q&A Discussion: <https://github.com/cssnr/remote-wallpaper-android/discussions/categories/q-a>
-- Request a Feature: <https://github.com/cssnr/remote-wallpaper-android/issues/new>
+- Request a Feature: <https://github.com/cssnr/remote-wallpaper-android/issues/new?template=1-feature.yaml>
 - Chat with us on Discord: <https://discord.gg/wXy6m2X8wY>
 
-[![Features](https://img.shields.io/badge/features-brightgreen?style=for-the-badge&logo=rocket&logoColor=white)](https://github.com/cssnr/remote-wallpaper-android/issues/new)
+[![Features](https://img.shields.io/badge/features-brightgreen?style=for-the-badge&logo=rocket&logoColor=white)](https://github.com/cssnr/remote-wallpaper-android/issues/new?template=1-feature.yaml)
 [![Issues](https://img.shields.io/badge/issues-red?style=for-the-badge&logo=southwestairlines&logoColor=white)](https://github.com/cssnr/remote-wallpaper-android/issues)
 [![Discussions](https://img.shields.io/badge/discussions-blue?style=for-the-badge&logo=livechat&logoColor=white)](https://github.com/cssnr/remote-wallpaper-android/discussions)
 [![Discord](https://img.shields.io/badge/discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/wXy6m2X8wY)
@@ -190,7 +205,7 @@ logs. Each report is **anonymized** and sent directly to my server, so only I re
 
 # Development
 
-Documentation for building the [app](#app) in [Android Studio](#Android-Studio) and the [Command Line](#Command-Line).
+Documentation for building the [app](#app) and [docs](#docs).
 
 ## App
 
@@ -219,32 +234,15 @@ To Build:
 
 _Note: This section is a WIP! For more details see the [release.yaml](.github/workflows/release.yaml)._
 
-This project uses a [Taskfile](Taskfile.yml) for common development commands.
+You will need to have [ADB](https://developer.android.com/tools/adb) installed.
 
-- https://taskfile.dev/docs/installation
+1. Download and Install the Android SDK Platform Tools.
 
-To compile Kotlin:
+https://developer.android.com/tools/releases/platform-tools#downloads
 
-```shell
-task compile
-```
+Ensure that `adb` is in your PATH.
 
-To build a debug or release APK:
-
-```shell
-task debug
-task release
-```
-
-To check and format non-Kotlin files:
-
-```shell
-task format
-task check
-```
-
-To install and launch the app on a connected device, [ADB](https://developer.android.com/tools/adb)
-is required. Verify your device is detected:
+2. List and verify the device is connected with:
 
 ```shell
 $ adb devices
@@ -252,27 +250,50 @@ List of devices attached
 RF9M33Z1Q0M     device
 ```
 
-Then install and launch:
+3. Build a debug or release apk.
 
 ```shell
-task play
-```
-
-Or use Gradle directly — use `gradlew.bat` on Windows:
-
-```shell
-./gradlew assembleDebug
+./gradlew assemble
 ./gradlew assembleRelease
 ```
 
-The [release](.github/workflows/release.yaml) workflow signs the APK and attaches it to GitHub Releases.
+_Note: Use `gradlew.bat` for Windows._
 
-See the [AGENTS.md](AGENTS.md) file for project conventions and available commands.
+4. Then install the apk to your device with adb.
+
+```shell
+$ cd app/build/outputs/apk/debug
+$ adb -s RF9M33Z1Q0M install app-debug.apk
+```
+
+```shell
+$ cd app/build/outputs/apk/release
+$ adb -s RF9M33Z1Q0M install app-release-unsigned.apk
+```
+
+_Note: you may have to uninstall before installing due to different certificate signatures._
+
+For more details, see the [ADB Documentation](https://developer.android.com/tools/adb#move).
+
+## Docs
+
+The [docs](docs) are built using [Zensical](https://github.com/cssnr/zensical-action).
+
+- <https://zensical.org/docs/get-started>
+
+```shell
+task docs
+```
+
+A [Taskfile.yml](Taskfile.yml) is used to run development commands.
+
+- <https://taskfile.dev/docs/installation>
+
+_To easily install GitHub Release Binaries use [install-release](https://github.com/smashedr/install-release)._
 
 # Contributing
 
-If you would like to submit a PR, report a bug or request a feature, please use the GitHub
-Issues and Discussions pages for this project.
+If you would like to submit a PR, please review the [CONTRIBUTING.md](#contributing-ov-file).
 
 Please consider making a donation to support the development of this project
 and [additional](https://cssnr.com/) open source projects.
