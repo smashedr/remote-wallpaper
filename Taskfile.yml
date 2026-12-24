@@ -7,6 +7,14 @@ vars:
   ACTIVITY: org.cssnr.remotewallpaper.comp.MainActivity
 
 tasks:
+  gradle-status:
+    desc: Gradle daemon status
+    cmd: "{{.GRADLEW}} --status"
+
+  gradle-stop:
+    desc: Stop Gradle daemons
+    cmd: "{{.GRADLEW}} --stop"
+
   check:
     desc: Check Non-Kotlin Files
     aliases: [prettier:check]
@@ -14,6 +22,7 @@ tasks:
       - prettier --check .
       - yamllint -c .github/yamllint.yaml .
       - actionlint -shellcheck="-e SC2129"
+      - shellcheck .github/scripts/prepare.sh
 
   format:
     desc: Format Non-Kotlin Files
@@ -47,17 +56,13 @@ tasks:
       - "{{.GRADLEW}} :app:installDebug {{.CLI_ARGS}}"
       - "adb shell am start -n {{.PACKAGE}}/{{.ACTIVITY}}"
 
-  gradle-status:
-    desc: Gradle daemon status
-    cmd: "{{.GRADLEW}} --status"
-
-  gradle-stop:
-    desc: Stop Gradle daemons
-    cmd: "{{.GRADLEW}} --stop"
-
   clear:
     desc: Clear Data
     cmd: "adb {{.CLI_ARGS}} shell pm clear {{.PACKAGE}}"
+
+  install:
+    desc: Install Debug APK
+    cmd: "adb {{.CLI_ARGS}} install -r app/build/outputs/apk/debug/app-debug.apk"
 
   uninstall:
     desc: Uninstall App
