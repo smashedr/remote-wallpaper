@@ -1,5 +1,6 @@
 package org.cssnr.remotewallpaper.ui.theme
 
+import android.content.res.Resources
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -35,7 +36,15 @@ fun colorSchemeFor(
     val base = when {
         dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            // The android.R.color.system_* tokens come from a runtime wallpaper overlay that can
+            // be incomplete or missing (e.g. early after boot or while the wallpaper changes).
+            // Material 3's dynamic*ColorScheme reads them unconditionally and throws
+            // NotFoundException, so fall back to the baseline scheme rather than crashing.
+            try {
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            } catch (_: Resources.NotFoundException) {
+                if (darkTheme) darkColorScheme() else lightColorScheme()
+            }
         }
 
         // The baseline builders return the untouched Material 3 baseline with no overrides.
