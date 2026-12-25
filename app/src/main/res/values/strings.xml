@@ -40,6 +40,25 @@
     <string name="remotes_empty_summary">Add a remote URL to get started.</string>
     <string name="add_remote">Add remote</string>
     <string name="add_remote_title">Add Remote</string>
+    <string name="edit_remote_title">Edit Remote</string>
+    <string name="remote_actions">Remote actions</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="select_all">Select all</string>
+    <string name="deselect_all">Deselect all</string>
+    <string name="cancel_selection">Cancel selection</string>
+    <string name="delete_remote_title">Delete remote?</string>
+    <string name="delete_remote_message">Delete %1$s?</string>
+    <string name="delete_remotes_title">Delete selected remotes?</string>
+    <plurals name="remotes_selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="delete_remotes_message">
+        <item quantity="one">Delete %d selected remote?</item>
+        <item quantity="other">Delete %d selected remotes?</item>
+    </plurals>
     <string name="remote_url">URL</string>
     <string name="remote_url_placeholder">https://example.com/wallpaper</string>
     <string name="remote_screen_target">Default screen</string>

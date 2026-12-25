@@ -14,6 +14,9 @@ interface RemoteDao {
     fun observeAll(): Flow<List<Remote>>
 
     @Query("SELECT * FROM remotes WHERE id = :id")
+    fun observeById(id: Long): Flow<Remote?>
+
+    @Query("SELECT * FROM remotes WHERE id = :id")
     suspend fun getById(id: Long): Remote?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -25,6 +28,6 @@ interface RemoteDao {
     @Delete
     suspend fun delete(remote: Remote)
 
-    @Query("DELETE FROM remotes WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    @Query("DELETE FROM remotes WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
 }

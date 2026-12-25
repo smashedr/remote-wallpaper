@@ -5,10 +5,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.toRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import org.cssnr.remotewallpaper.ui.screens.AboutRoute
 import org.cssnr.remotewallpaper.ui.screens.AddRemoteRoute
+import org.cssnr.remotewallpaper.ui.screens.EditRemoteRoute
 import org.cssnr.remotewallpaper.ui.screens.HomeScreen
 import org.cssnr.remotewallpaper.ui.screens.RemotesRoute
 import org.cssnr.remotewallpaper.ui.screens.SettingsRoute
@@ -35,6 +37,7 @@ fun RemoteWallpaperNavHost(
         composable<Route.Remotes> {
             RemotesRoute(
                 onAddRemote = { navController.navigate(Route.AddRemote) },
+                onEditRemote = { id -> navController.navigate(Route.EditRemote(id)) },
             )
         }
         composable<Route.Settings> {
@@ -56,7 +59,24 @@ fun RemoteWallpaperNavHost(
                 )
             },
         ) {
-            AddRemoteRoute(
+            AddRemoteRoute(onBack = { navController.navigateUp() })
+        }
+        composable<Route.EditRemote>(
+            enterTransition = {
+                slideIntoContainer(
+                    AnimatedContentTransitionScope.SlideDirection.Left,
+                    animationSpec = tween(300),
+                )
+            },
+            popExitTransition = {
+                slideOutOfContainer(
+                    AnimatedContentTransitionScope.SlideDirection.Right,
+                    animationSpec = tween(300),
+                )
+            },
+        ) { backStackEntry ->
+            EditRemoteRoute(
+                remoteId = backStackEntry.toRoute<Route.EditRemote>().remoteId,
                 onBack = { navController.navigateUp() },
             )
         }

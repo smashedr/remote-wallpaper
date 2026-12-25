@@ -24,6 +24,8 @@ class RemotesViewModel(application: Application) : AndroidViewModel(application)
         initialValue = emptyList(),
     )
 
+    suspend fun getRemote(id: Long): Remote? = repository.getById(id)
+
     fun addRemote(
         url: String,
         screenTarget: ScreenTarget,
@@ -44,6 +46,29 @@ class RemotesViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun updateRemote(
+        id: Long,
+        url: String,
+        screenTarget: ScreenTarget,
+        enabled: Boolean,
+        onDone: () -> Unit = {},
+    ) {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            repository.getById(id)?.let { remote ->
+                repository.update(
+                    remote.copy(
+                        url = trimmed,
+                        screenTargetName = screenTarget.name,
+                        enabled = enabled,
+                    ),
+                )
+            }
+            onDone()
+        }
+    }
+
     fun setEnabled(remote: Remote, enabled: Boolean) {
         viewModelScope.launch {
             repository.update(remote.copy(enabled = enabled))
@@ -53,6 +78,16 @@ class RemotesViewModel(application: Application) : AndroidViewModel(application)
     fun delete(remote: Remote) {
         viewModelScope.launch {
             repository.delete(remote)
+        }
+    }
+
+    fun deleteByIds(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        // Stay comfortably below SQLite's bound-parameter limit for large selections.
+        viewModelScope.launch {
+            ids.chunked(500).forEach { chunk ->
+                repository.deleteByIds(chunk)
+            }
         }
     }
 }

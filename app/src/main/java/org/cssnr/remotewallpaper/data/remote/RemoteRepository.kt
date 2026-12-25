@@ -12,6 +12,8 @@ class RemoteRepository(private val dao: RemoteDao) {
 
     val remotes: Flow<List<Remote>> = dao.observeAll()
 
+    fun observeById(id: Long): Flow<Remote?> = dao.observeById(id)
+
     suspend fun getById(id: Long): Remote? = dao.getById(id)
 
     suspend fun add(remote: Remote): Long = dao.insert(remote)
@@ -20,5 +22,5 @@ class RemoteRepository(private val dao: RemoteDao) {
 
     suspend fun delete(remote: Remote) = dao.delete(remote)
 
-    suspend fun deleteById(id: Long) = dao.deleteById(id)
+    suspend fun deleteByIds(ids: List<Long>) = dao.deleteByIds(ids)
 }
