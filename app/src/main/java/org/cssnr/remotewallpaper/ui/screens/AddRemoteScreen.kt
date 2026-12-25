@@ -4,17 +4,21 @@ import android.webkit.URLUtil
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,8 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -35,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -42,8 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.cssnr.remotewallpaper.R
 import org.cssnr.remotewallpaper.data.remote.Remote
+import org.cssnr.remotewallpaper.ui.components.SettingsGroup
+import org.cssnr.remotewallpaper.ui.components.SettingsTile
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
 import org.cssnr.remotewallpaper.ui.viewmodel.RemotesViewModel
+
+private val FIELD_CORNER_RADIUS = 20.dp
+private val HORIZONTAL_MARGIN = 16.dp
 
 @Composable
 fun AddRemoteRoute(
@@ -180,7 +190,7 @@ fun AddRemoteScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             OutlinedTextField(
@@ -191,37 +201,59 @@ fun AddRemoteScreen(
                 },
                 label = { Text(stringResource(R.string.remote_url)) },
                 placeholder = { Text(stringResource(R.string.remote_url_placeholder)) },
-                supportingText = {
-                    val errorRes = urlError
-                    if (errorRes != null) {
-                        Text(stringResource(errorRes))
-                    }
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Link,
+                        contentDescription = null,
+                    )
+                },
+                supportingText = urlError?.let { errorRes ->
+                    { Text(stringResource(errorRes)) }
                 },
                 isError = urlError != null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(FIELD_CORNER_RADIUS),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    errorContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLeadingIconColor = MaterialTheme.colorScheme.error,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = HORIZONTAL_MARGIN),
             )
 
-            RemoteToggleRow(
-                title = stringResource(R.string.remote_lock_screen),
-                summary = stringResource(R.string.remote_lock_screen_summary),
-                checked = lockScreen,
-                onCheckedChange = { lockScreen = it },
-            )
-
-            RemoteToggleRow(
-                title = stringResource(R.string.remote_home_screen),
-                summary = stringResource(R.string.remote_home_screen_summary),
-                checked = homeScreen,
-                onCheckedChange = { homeScreen = it },
-            )
-
-            RemoteToggleRow(
-                title = stringResource(R.string.remote_enabled),
-                summary = stringResource(R.string.remote_enabled_summary),
-                checked = enabled,
-                onCheckedChange = { enabled = it },
+            SettingsGroup(
+                tiles = listOf(
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.Lock),
+                        title = stringResource(R.string.remote_lock_screen),
+                        summary = stringResource(R.string.remote_lock_screen_summary),
+                        checked = lockScreen,
+                        onCheckedChange = { lockScreen = it },
+                    ),
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.Home),
+                        title = stringResource(R.string.remote_home_screen),
+                        summary = stringResource(R.string.remote_home_screen_summary),
+                        checked = homeScreen,
+                        onCheckedChange = { homeScreen = it },
+                    ),
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.CheckCircle),
+                        title = stringResource(R.string.remote_enabled),
+                        summary = stringResource(R.string.remote_enabled_summary),
+                        checked = enabled,
+                        onCheckedChange = { enabled = it },
+                    ),
+                ),
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -240,41 +272,13 @@ fun AddRemoteScreen(
                     }
                     onSave(trimmed, lockScreen, homeScreen, enabled)
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = HORIZONTAL_MARGIN),
             ) {
                 Text(stringResource(R.string.save))
             }
         }
-    }
-}
-
-@Composable
-private fun RemoteToggleRow(
-    title: String,
-    summary: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text = summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
     }
 }
 
