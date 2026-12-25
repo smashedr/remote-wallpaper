@@ -73,7 +73,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.cssnr.remotewallpaper.R
 import org.cssnr.remotewallpaper.data.remote.Remote
-import org.cssnr.remotewallpaper.data.remote.ScreenTarget
 import org.cssnr.remotewallpaper.ui.theme.RemoteWallpaperTheme
 import org.cssnr.remotewallpaper.ui.viewmodel.RemotesViewModel
 
@@ -433,7 +432,7 @@ private fun RemoteListItem(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = screenTargetLabel(remote.screenTarget),
+                    text = screenSummary(remote.lockScreen, remote.homeScreen),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -481,11 +480,11 @@ private fun SwipeActionButton(
 }
 
 @Composable
-private fun screenTargetLabel(target: ScreenTarget): String = when (target) {
-    ScreenTarget.SYSTEM -> stringResource(R.string.remote_screen_system)
-    ScreenTarget.HOME -> stringResource(R.string.remote_screen_home)
-    ScreenTarget.LOCK -> stringResource(R.string.remote_screen_lock)
-    ScreenTarget.BOTH -> stringResource(R.string.remote_screen_both)
+private fun screenSummary(lockScreen: Boolean, homeScreen: Boolean): String = when {
+    lockScreen && homeScreen -> stringResource(R.string.remote_screens_both)
+    lockScreen -> stringResource(R.string.remote_lock_screen)
+    homeScreen -> stringResource(R.string.remote_home_screen)
+    else -> stringResource(R.string.remote_screens_none)
 }
 
 @Preview(showBackground = true)
@@ -494,8 +493,10 @@ private fun RemotesScreenPreview() {
     RemoteWallpaperTheme {
         RemotesScreen(
             remotes = listOf(
-                Remote(id = 1, url = "https://example.com/wallpaper.jpg", screenTargetName = ScreenTarget.BOTH.name),
-                Remote(id = 2, url = "https://picsum.photos/1080/1920", screenTargetName = ScreenTarget.SYSTEM.name, enabled = false),
+                Remote(id = 1, url = "https://example.com/wallpaper.jpg"),
+                Remote(id = 2, url = "https://picsum.photos/1080/1920", lockScreen = false, homeScreen = true, enabled = false),
+                Remote(id = 3, url = "https://example.com/lock.jpg", lockScreen = true, homeScreen = false),
+                Remote(id = 4, url = "https://example.com/none.jpg", lockScreen = false, homeScreen = false),
             ),
             onAddRemote = {},
             onEditRemote = {},

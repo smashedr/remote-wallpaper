@@ -61,11 +61,12 @@
     </plurals>
     <string name="remote_url">URL</string>
     <string name="remote_url_placeholder">https://example.com/wallpaper</string>
-    <string name="remote_screen_target">Default screen</string>
-    <string name="remote_screen_system">System (Default)</string>
-    <string name="remote_screen_home">Home</string>
-    <string name="remote_screen_lock">Lock</string>
-    <string name="remote_screen_both">Both</string>
+    <string name="remote_lock_screen">Lock Screen</string>
+    <string name="remote_lock_screen_summary">Set the lock screen wallpaper</string>
+    <string name="remote_home_screen">Home Screen</string>
+    <string name="remote_home_screen_summary">Set the home screen wallpaper</string>
+    <string name="remote_screens_both">Lock &amp; Home Screens</string>
+    <string name="remote_screens_none">No Screens</string>
     <string name="remote_enabled">Enabled</string>
     <string name="remote_enabled_summary">Allow this remote to be used</string>
     <string name="save">Save</string>

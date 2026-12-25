@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import org.cssnr.remotewallpaper.data.remote.Remote
 import org.cssnr.remotewallpaper.data.remote.RemoteDatabase
 import org.cssnr.remotewallpaper.data.remote.RemoteRepository
-import org.cssnr.remotewallpaper.data.remote.ScreenTarget
 
 class RemotesViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -28,7 +27,8 @@ class RemotesViewModel(application: Application) : AndroidViewModel(application)
 
     fun addRemote(
         url: String,
-        screenTarget: ScreenTarget,
+        lockScreen: Boolean,
+        homeScreen: Boolean,
         enabled: Boolean,
         onDone: () -> Unit = {},
     ) {
@@ -38,7 +38,8 @@ class RemotesViewModel(application: Application) : AndroidViewModel(application)
             repository.add(
                 Remote(
                     url = trimmed,
-                    screenTargetName = screenTarget.name,
+                    lockScreen = lockScreen,
+                    homeScreen = homeScreen,
                     enabled = enabled,
                 ),
             )
@@ -49,7 +50,8 @@ class RemotesViewModel(application: Application) : AndroidViewModel(application)
     fun updateRemote(
         id: Long,
         url: String,
-        screenTarget: ScreenTarget,
+        lockScreen: Boolean,
+        homeScreen: Boolean,
         enabled: Boolean,
         onDone: () -> Unit = {},
     ) {
@@ -60,7 +62,8 @@ class RemotesViewModel(application: Application) : AndroidViewModel(application)
                 repository.update(
                     remote.copy(
                         url = trimmed,
-                        screenTargetName = screenTarget.name,
+                        lockScreen = lockScreen,
+                        homeScreen = homeScreen,
                         enabled = enabled,
                     ),
                 )
