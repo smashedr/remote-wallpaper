@@ -39,6 +39,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -161,6 +163,15 @@ fun AddRemoteScreen(
     var homeScreen by rememberSaveable(initial?.id) { mutableStateOf(initial?.homeScreen ?: true) }
     var enabled by rememberSaveable(initial?.id) { mutableStateOf(initial?.enabled ?: true) }
     var urlError by rememberSaveable { mutableStateOf<Int?>(null) }
+    // Focus the URL field once on a fresh add, never on edit or after state restoration.
+    var shouldFocusUrl by rememberSaveable(initial?.id) { mutableStateOf(initial == null) }
+    val urlFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(shouldFocusUrl) {
+        if (shouldFocusUrl) {
+            urlFocusRequester.requestFocus()
+            shouldFocusUrl = false
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -227,7 +238,8 @@ fun AddRemoteScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = HORIZONTAL_MARGIN),
+                    .padding(horizontal = HORIZONTAL_MARGIN)
+                    .focusRequester(urlFocusRequester),
             )
 
             SettingsGroup(
