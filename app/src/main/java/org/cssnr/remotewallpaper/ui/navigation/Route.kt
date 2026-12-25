@@ -16,8 +16,17 @@ sealed interface Route {
     data object Home : Route
 
     @Serializable
+    data object Remotes : Route
+
+    @Serializable
     data object Settings : Route
 
     @Serializable
     data object About : Route
+
+    @Serializable
+    data object AddRemote : Route
+
+    @Serializable
+    data class EditRemote(val remoteId: Long) : Route
 }

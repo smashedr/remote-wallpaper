@@ -107,7 +107,7 @@ sealed interface SettingsTile {
  */
 @Composable
 fun SettingsGroup(
-    title: String,
+    title: String? = null,
     tiles: List<SettingsTile>,
     modifier: Modifier = Modifier,
 ) {
@@ -116,17 +116,19 @@ fun SettingsGroup(
             .fillMaxWidth()
             .padding(horizontal = GROUP_MARGIN),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(
-                start = GROUP_TITLE_START_PADDING,
-                end = TILE_PADDING,
-                top = GROUP_TITLE_TOP_PADDING,
-                bottom = GROUP_TITLE_BOTTOM_PADDING,
-            ),
-        )
+        if (title != null) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(
+                    start = GROUP_TITLE_START_PADDING,
+                    end = TILE_PADDING,
+                    top = GROUP_TITLE_TOP_PADDING,
+                    bottom = GROUP_TITLE_BOTTOM_PADDING,
+                ),
+            )
+        }
         tiles.forEachIndexed { index, tile ->
             if (index > 0) {
                 Spacer(modifier = Modifier.height(TILE_GAP))

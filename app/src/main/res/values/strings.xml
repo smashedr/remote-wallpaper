@@ -13,6 +13,7 @@
 
     <!-- Navigation -->
     <string name="home">Home</string>
+    <string name="remotes">Remotes</string>
     <string name="back">Back</string>
 
     <!-- Settings -->
@@ -33,6 +34,45 @@
     <string name="settings_seed_color_summary">Used when dynamic color is off</string>
     <string name="settings_crash_reporting">Enable Crash Reporting</string>
     <string name="settings_crash_reporting_summary">Send Crash Reports</string>
+
+    <!-- Remotes -->
+    <string name="remotes_empty_title">No remotes yet</string>
+    <string name="remotes_empty_summary">Add a remote URL to get started.</string>
+    <string name="add_remote">Add remote</string>
+    <string name="add_remote_title">Add Remote</string>
+    <string name="edit_remote_title">Edit Remote</string>
+    <string name="remote_actions">Remote actions</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="select_all">Select all</string>
+    <string name="deselect_all">Deselect all</string>
+    <string name="cancel_selection">Cancel selection</string>
+    <string name="delete_remote_title">Delete remote?</string>
+    <string name="delete_remote_message">Delete %1$s?</string>
+    <string name="delete_remotes_title">Delete selected remotes?</string>
+    <plurals name="remotes_selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="delete_remotes_message">
+        <item quantity="one">Delete %d selected remote?</item>
+        <item quantity="other">Delete %d selected remotes?</item>
+    </plurals>
+    <string name="remote_url">URL</string>
+    <string name="remote_url_placeholder">https://example.com/wallpaper</string>
+    <string name="remote_lock_screen">Lock Screen</string>
+    <string name="remote_lock_screen_summary">Set the lock screen wallpaper</string>
+    <string name="remote_home_screen">Home Screen</string>
+    <string name="remote_home_screen_summary">Set the home screen wallpaper</string>
+    <string name="remote_screens_both">Lock &amp; Home Screens</string>
+    <string name="remote_screens_none">No Screens</string>
+    <string name="remote_enabled">Enabled</string>
+    <string name="remote_enabled_summary">Allow this remote to be used</string>
+    <string name="save">Save</string>
+    <string name="remote_url_required">URL is required</string>
+    <string name="remote_url_invalid">Enter a valid http(s) URL</string>
+    <string name="remote_saved">Remote saved</string>
 
     <!-- About -->
     <string name="settings_group_about">About</string>

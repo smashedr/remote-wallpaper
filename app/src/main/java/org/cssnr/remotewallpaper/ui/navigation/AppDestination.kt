@@ -2,8 +2,10 @@ package org.cssnr.remotewallpaper.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,6 +38,13 @@ enum class AppDestination(
         // lit while the user is on a screen nested underneath it.
         isCurrent = { it.hierarchyHas<Route.Home>() },
         navigate = { controller, options -> controller.navigate(Route.Home, options) },
+    ),
+    Remotes(
+        labelRes = R.string.remotes,
+        selectedIcon = Icons.Filled.Cloud,
+        unselectedIcon = Icons.Outlined.Cloud,
+        isCurrent = { it.hierarchyHas<Route.Remotes>() },
+        navigate = { controller, options -> controller.navigate(Route.Remotes, options) },
     ),
     Settings(
         labelRes = R.string.settings,
