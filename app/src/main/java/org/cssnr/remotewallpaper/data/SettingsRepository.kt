@@ -8,11 +8,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -35,6 +38,12 @@ class SettingsRepository(private val context: Context) {
         val SEED_HUE = floatPreferencesKey("seed_hue")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PURE_BLACK = booleanPreferencesKey("pure_black")
+        val HOME_ENABLED = booleanPreferencesKey("home_enabled")
+        val LOCK_ENABLED = booleanPreferencesKey("lock_enabled")
+        val HOME_INTERVAL_MINUTES = intPreferencesKey("home_interval_minutes")
+        val LOCK_INTERVAL_MINUTES = intPreferencesKey("lock_interval_minutes")
+        val LAST_HOME_UPDATE = longPreferencesKey("last_home_update")
+        val LAST_LOCK_UPDATE = longPreferencesKey("last_lock_update")
         const val CRASH_REPORTING = "acra.enable"
         const val CRASH_DISABLE_COUNT = "ui_acra_disable_count"
     }
@@ -60,6 +69,24 @@ class SettingsRepository(private val context: Context) {
 
     val pureBlack: Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.PURE_BLACK] ?: false }
+
+    val homeEnabled: Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.HOME_ENABLED] ?: false }
+
+    val lockEnabled: Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.LOCK_ENABLED] ?: false }
+
+    val homeIntervalMinutes: Flow<Int> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.HOME_INTERVAL_MINUTES] ?: DEFAULT_UPDATE_INTERVAL_MINUTES }
+
+    val lockIntervalMinutes: Flow<Int> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.LOCK_INTERVAL_MINUTES] ?: DEFAULT_UPDATE_INTERVAL_MINUTES }
+
+    val lastHomeUpdate: Flow<Long> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.LAST_HOME_UPDATE] ?: 0L }
+
+    val lastLockUpdate: Flow<Long> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.LAST_LOCK_UPDATE] ?: 0L }
 
     val crashReporting: Flow<Boolean> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -107,6 +134,54 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun setHomeEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.HOME_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setLockEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.LOCK_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setHomeIntervalMinutes(minutes: Int) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.HOME_INTERVAL_MINUTES] = minutes.coerceAtLeast(MIN_UPDATE_INTERVAL_MINUTES)
+        }
+    }
+
+    suspend fun setLockIntervalMinutes(minutes: Int) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.LOCK_INTERVAL_MINUTES] = minutes.coerceAtLeast(MIN_UPDATE_INTERVAL_MINUTES)
+        }
+    }
+
+    suspend fun setLastHomeUpdate(epochMillis: Long) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.LAST_HOME_UPDATE] = epochMillis
+        }
+    }
+
+    suspend fun setLastLockUpdate(epochMillis: Long) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.LAST_LOCK_UPDATE] = epochMillis
+        }
+    }
+
+    suspend fun snapshot(): WallpaperSettingsSnapshot {
+        val prefs = context.settingsDataStore.data.first()
+        return WallpaperSettingsSnapshot(
+            homeEnabled = prefs[Keys.HOME_ENABLED] ?: false,
+            lockEnabled = prefs[Keys.LOCK_ENABLED] ?: false,
+            homeIntervalMinutes = prefs[Keys.HOME_INTERVAL_MINUTES] ?: DEFAULT_UPDATE_INTERVAL_MINUTES,
+            lockIntervalMinutes = prefs[Keys.LOCK_INTERVAL_MINUTES] ?: DEFAULT_UPDATE_INTERVAL_MINUTES,
+            lastHomeUpdate = prefs[Keys.LAST_HOME_UPDATE] ?: 0L,
+            lastLockUpdate = prefs[Keys.LAST_LOCK_UPDATE] ?: 0L,
+        )
+    }
+
     fun setCrashReporting(enabled: Boolean) {
         acraPreferences.edit().putBoolean(Keys.CRASH_REPORTING, enabled).apply()
     }
@@ -122,5 +197,17 @@ class SettingsRepository(private val context: Context) {
         // Hue of the Material 3 baseline purple (#6750A4) on the vivid (S=V=1) ramp.
         const val DEFAULT_SEED_HUE = 256.43f
         const val MAX_CRASH_DISABLE_PROMPTS = 2
+        const val MIN_UPDATE_INTERVAL_MINUTES = 15
+        const val DEFAULT_UPDATE_INTERVAL_MINUTES = 60
+        val UPDATE_INTERVAL_OPTIONS_MINUTES = listOf(15, 30, 60, 180, 360, 720, 1440)
     }
 }
+
+data class WallpaperSettingsSnapshot(
+    val homeEnabled: Boolean,
+    val lockEnabled: Boolean,
+    val homeIntervalMinutes: Int,
+    val lockIntervalMinutes: Int,
+    val lastHomeUpdate: Long,
+    val lastLockUpdate: Long,
+)

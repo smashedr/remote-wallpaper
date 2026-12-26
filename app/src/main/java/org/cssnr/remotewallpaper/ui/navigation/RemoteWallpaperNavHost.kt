@@ -11,7 +11,7 @@ import androidx.navigation.compose.composable
 import org.cssnr.remotewallpaper.ui.screens.AboutRoute
 import org.cssnr.remotewallpaper.ui.screens.AddRemoteRoute
 import org.cssnr.remotewallpaper.ui.screens.EditRemoteRoute
-import org.cssnr.remotewallpaper.ui.screens.HomeScreen
+import org.cssnr.remotewallpaper.ui.screens.HomeRoute
 import org.cssnr.remotewallpaper.ui.screens.RemotesRoute
 import org.cssnr.remotewallpaper.ui.screens.SettingsRoute
 
@@ -32,7 +32,7 @@ fun RemoteWallpaperNavHost(
         modifier = modifier,
     ) {
         composable<Route.Home> {
-            HomeScreen()
+            HomeRoute()
         }
         composable<Route.Remotes> {
             RemotesRoute(
