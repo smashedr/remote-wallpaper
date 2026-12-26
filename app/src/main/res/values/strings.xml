@@ -29,6 +29,8 @@
     <string name="interval_6_hours">Every 6 hours</string>
     <string name="interval_12_hours">Every 12 hours</string>
     <string name="interval_24_hours">Every 24 hours</string>
+    <string name="enabled_remotes_count">%1$d enabled remote(s)</string>
+    <string name="no_enabled_remotes_warning">No enabled remotes for this screen. Add or enable a remote.</string>
 
     <!-- Settings -->
     <string name="settings">Settings</string>

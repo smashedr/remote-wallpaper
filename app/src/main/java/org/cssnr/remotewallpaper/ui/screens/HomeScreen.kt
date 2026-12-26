@@ -70,66 +70,32 @@ fun HomeScreen(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
         containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
-        BoxWithConstraints(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val isLandscape = maxWidth > maxHeight
-            if (isLandscape) {
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    WallpaperTargetPanel(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        title = stringResource(R.string.home_screen_title),
-                        enabled = state.homeEnabled,
-                        intervalMinutes = state.homeIntervalMinutes,
-                        onEnabledChange = onHomeEnabledChange,
-                        onIntervalChange = onHomeIntervalChange,
-                    )
-                    WallpaperTargetPanel(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        title = stringResource(R.string.lock_screen_title),
-                        enabled = state.lockEnabled,
-                        intervalMinutes = state.lockIntervalMinutes,
-                        onEnabledChange = onLockEnabledChange,
-                        onIntervalChange = onLockIntervalChange,
-                    )
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    WallpaperTargetPanel(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        title = stringResource(R.string.home_screen_title),
-                        enabled = state.homeEnabled,
-                        intervalMinutes = state.homeIntervalMinutes,
-                        onEnabledChange = onHomeEnabledChange,
-                        onIntervalChange = onHomeIntervalChange,
-                    )
-                    WallpaperTargetPanel(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        title = stringResource(R.string.lock_screen_title),
-                        enabled = state.lockEnabled,
-                        intervalMinutes = state.lockIntervalMinutes,
-                        onEnabledChange = onLockEnabledChange,
-                        onIntervalChange = onLockIntervalChange,
-                    )
-                }
-            }
+            WallpaperTargetPanel(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.home_screen_title),
+                enabled = state.homeEnabled,
+                intervalMinutes = state.homeIntervalMinutes,
+                enabledRemoteCount = state.homeEnabledRemoteCount,
+                onEnabledChange = onHomeEnabledChange,
+                onIntervalChange = onHomeIntervalChange,
+            )
+            WallpaperTargetPanel(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.lock_screen_title),
+                enabled = state.lockEnabled,
+                intervalMinutes = state.lockIntervalMinutes,
+                enabledRemoteCount = state.lockEnabledRemoteCount,
+                onEnabledChange = onLockEnabledChange,
+                onIntervalChange = onLockIntervalChange,
+            )
         }
     }
 }
@@ -140,6 +106,7 @@ private fun WallpaperTargetPanel(
     title: String,
     enabled: Boolean,
     intervalMinutes: Int,
+    enabledRemoteCount: Int,
     onEnabledChange: (Boolean) -> Unit,
     onIntervalChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -147,8 +114,7 @@ private fun WallpaperTargetPanel(
     Card(modifier = modifier) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
                 .padding(16.dp),
             verticalArrangement = Arrangement.Top,
         ) {
@@ -187,6 +153,24 @@ private fun WallpaperTargetPanel(
                 enabled = enabled,
                 onSelected = onIntervalChange,
             )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.enabled_remotes_count, enabledRemoteCount),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (enabledRemoteCount == 0) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            if (enabled && enabledRemoteCount == 0) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.no_enabled_remotes_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 }
