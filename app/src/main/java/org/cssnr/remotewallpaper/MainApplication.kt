@@ -3,13 +3,21 @@ package org.cssnr.remotewallpaper
 import android.app.Application
 import android.content.Context
 import android.widget.Toast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.acra.config.httpSender
 import org.acra.config.toast
 import org.acra.data.StringFormat
 import org.acra.ktx.initAcra
 import org.acra.sender.HttpSender
+import org.cssnr.remotewallpaper.work.WallpaperScheduler
 
 class MainApplication : Application() {
+
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
         initAcra {
@@ -27,6 +35,13 @@ class MainApplication : Application() {
                 text = base.getString(R.string.acra_toast_text)
                 length = Toast.LENGTH_LONG
             }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        applicationScope.launch {
+            WallpaperScheduler.sync(this@MainApplication)
         }
     }
 }

@@ -19,6 +19,9 @@ interface RemoteDao {
     @Query("SELECT * FROM remotes WHERE id = :id")
     suspend fun getById(id: Long): Remote?
 
+    @Query("SELECT * FROM remotes WHERE enabled = 1")
+    suspend fun getEnabled(): List<Remote>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(remote: Remote): Long
 

@@ -19,6 +19,7 @@ composeUiTest = "1.13.1"
 acra = "5.14.2"
 materialKolor = "5.0.1"
 revealSwipe = "3.1.0-rc02"
+workRuntime = "2.12.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -49,6 +50,7 @@ reveal-swipe = { group = "de.charlex.compose", name = "revealswipe", version.ref
 material-kolor = { group = "com.materialkolor", name = "material-kolor", version.ref = "materialKolor" }
 acra-http = { group = "ch.acra", name = "acra-http", version.ref = "acra" }
 acra-toast = { group = "ch.acra", name = "acra-toast", version.ref = "acra" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workRuntime" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

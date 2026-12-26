@@ -23,4 +23,6 @@ class RemoteRepository(private val dao: RemoteDao) {
     suspend fun delete(remote: Remote) = dao.delete(remote)
 
     suspend fun deleteByIds(ids: List<Long>) = dao.deleteByIds(ids)
+
+    suspend fun getEnabledRemotes(): List<Remote> = dao.getEnabled()
 }
