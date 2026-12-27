@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.cssnr.remotewallpaper.Analytics
 import org.cssnr.remotewallpaper.data.SettingsRepository
 import org.cssnr.remotewallpaper.data.ThemeMode
 
@@ -90,10 +91,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun confirmCrashReportingDisable() {
         viewModelScope.launch {
             settingsRepository.confirmCrashReportingDisable()
+            Analytics.trackEvent("disable_acra")
         }
     }
 
     fun setAnalyticsEnabled(enabled: Boolean) {
+        // Track before saving the off state, since trackEvent is gated by this setting.
+        if (!enabled) Analytics.trackEvent("disable_analytics")
         settingsRepository.setAnalyticsEnabled(enabled)
     }
 }
