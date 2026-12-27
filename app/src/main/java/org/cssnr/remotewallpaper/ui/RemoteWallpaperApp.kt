@@ -17,11 +17,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.aptabase.Aptabase
 import org.cssnr.remotewallpaper.ui.navigation.RemoteWallpaperNavHost
 import org.cssnr.remotewallpaper.ui.navigation.navigateToTopLevel
 import org.cssnr.remotewallpaper.ui.navigation.topLevelDestinations
@@ -31,6 +33,15 @@ fun RemoteWallpaperApp(
     navController: NavHostController = rememberNavController(),
 ) {
     val currentEntry = navController.currentBackStackEntryAsState().value
+    val currentRoute = currentEntry?.destination?.route
+    LaunchedEffect(currentEntry?.id, currentRoute) {
+        if (currentRoute != null) {
+            Aptabase.instance.trackEvent(
+                "screen_view",
+                mapOf("name" to currentRoute.substringAfterLast('.')),
+            )
+        }
+    }
     val selectedDestination =
         topLevelDestinations.firstOrNull { it.isCurrent(currentEntry?.destination) }
 

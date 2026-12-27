@@ -85,6 +85,7 @@ dependencies {
         exclude(group = "com.google.auto.service", module = "auto-service")
     }
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.aptabase)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

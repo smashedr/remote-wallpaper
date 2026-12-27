@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aptabase.Aptabase
 import org.cssnr.remotewallpaper.data.SettingsRepository
 import org.cssnr.remotewallpaper.data.ThemeMode
 import org.cssnr.remotewallpaper.ui.RemoteWallpaperApp
@@ -23,6 +24,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Track UI launches here so background Worker process starts are not counted.
+        Aptabase.instance.trackEvent("app_started")
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
