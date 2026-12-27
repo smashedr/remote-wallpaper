@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class SupportChatUiState(
     val messages: List<ChatMessage> = emptyList(),
@@ -33,6 +34,8 @@ class SupportChatViewModel(
     private val store = SupportChatStore(application, config.storageKey)
     private var streamJob: Job? = null
     private var generation = 0
+    private var resolvedInstructions: String? = null
+    private var instructionsResolved = false
 
     private val _state = MutableStateFlow(
         SupportChatUiState(messages = store.load().messages.filter { it.text.isNotEmpty() || it.reasoning.isNotEmpty() }),
@@ -54,10 +57,6 @@ class SupportChatViewModel(
         val userMessage = ChatMessage(role = ChatMessage.Role.USER, text = trimmed)
         val assistantMessage = ChatMessage(role = ChatMessage.Role.ASSISTANT)
         val messages = _state.value.messages + userMessage + assistantMessage
-        val request = ChatRequest(
-            messages = messages.dropLast(1).toUIMessages(),
-            instructions = config.instructions,
-        )
         val myGeneration = generation
         persist(messages)
         _state.update {
@@ -65,6 +64,11 @@ class SupportChatViewModel(
         }
 
         streamJob = viewModelScope.launch {
+            val instructions = resolveInstructions()
+            val request = ChatRequest(
+                messages = messages.dropLast(1).toUIMessages(),
+                instructions = instructions,
+            )
             var streamError: String? = null
             try {
                 ChatClient.stream(config, request).collect { event ->
@@ -133,5 +137,30 @@ class SupportChatViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             store.save(ChatHistory(messages))
         }
+    }
+
+    /**
+     * Builds the final instructions once: [SupportChatConfig.instructions] followed by the
+     * bundled README.md (when present) as reference knowledge.
+     */
+    private suspend fun resolveInstructions(): String? {
+        if (instructionsResolved) return resolvedInstructions
+        val app = getApplication<Application>()
+        val result = withContext(Dispatchers.IO) {
+            val base = config.instructions?.trim().orEmpty()
+            val readme = runCatching {
+                app.assets.open("README.md").bufferedReader().use { it.readText() }.trim()
+            }.getOrNull().orEmpty()
+            when {
+                base.isNotEmpty() && readme.isNotEmpty() ->
+                    "$base\n\nKnowledge (reference material):\n\n--- README.md ---\n$readme"
+                base.isNotEmpty() -> base
+                readme.isNotEmpty() -> readme
+                else -> null
+            }
+        }
+        resolvedInstructions = result
+        instructionsResolved = true
+        return result
     }
 }

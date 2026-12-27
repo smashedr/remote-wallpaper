@@ -11,6 +11,10 @@ package org.cssnr.remotewallpaper.chat
 data class SupportChatConfig(
     val endpoint: String,
     val authorization: String? = null,
+    /**
+     * Top-level system instructions sent with every request. The bundled README.md knowledge
+     * (when present) is appended after this text.
+     */
     val instructions: String? = null,
     val storageKey: String = "support-chat",
     val title: String = "Support Chat",
@@ -19,7 +23,7 @@ data class SupportChatConfig(
     /**
      * Sent as the Origin header. chat-server validates Origin against CORS_ORIGINS to
      * restrict which clients/domains can use the endpoint. Use a stable hostname and
-     * whitelist it on the server (e.g. "https://remote-wallpaper-android.cssnr.com").
+     * whitelist it on the server (e.g. a host matching your CORS_ORIGINS pattern).
      */
-    val origin: String = "https://remote-wallpaper-android.cssnr.com",
+    val origin: String = "https://remote-wallpaper.cssnr.com",
 )

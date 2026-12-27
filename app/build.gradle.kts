@@ -63,6 +63,22 @@ android {
         compose = true
         buildConfig = true
     }
+    sourceSets {
+        getByName("main") {
+            assets.directories.add("build/generated/chatAssets")
+        }
+    }
+}
+
+// Bundle README.md as an app asset for chat knowledge (see SupportChatConfig.instructions).
+val syncChatKnowledge = tasks.register<Copy>("syncChatKnowledge") {
+    description = "Bundle README.md as an app asset for chat knowledge."
+    from(rootProject.file("README.md"))
+    into(layout.buildDirectory.dir("generated/chatAssets"))
+}
+
+tasks.named("preBuild") {
+    dependsOn(syncChatKnowledge)
 }
 
 dependencies {
