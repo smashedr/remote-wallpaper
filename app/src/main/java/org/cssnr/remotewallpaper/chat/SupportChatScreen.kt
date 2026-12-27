@@ -158,7 +158,7 @@ fun SupportChatScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(state.messages, key = { it.id }) { message ->
+                    items(state.messages.asReversed(), key = { it.id }) { message ->
                         MessageBubble(message)
                     }
                 }
