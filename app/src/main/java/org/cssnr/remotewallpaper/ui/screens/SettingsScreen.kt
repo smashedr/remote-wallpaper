@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
@@ -84,7 +85,8 @@ fun SettingsRoute(
         onSeedHueChange = viewModel::setSeedHue,
         onThemeModeChange = viewModel::setThemeMode,
         onPureBlackChange = viewModel::setPureBlack,
-        onCrashReportingChange = viewModel::setCrashReporting,
+        onAnalyticsEnabledChange = viewModel::setAnalyticsEnabled,
+        onCrashReportingEnable = viewModel::enableCrashReporting,
         onCrashReportingDisable = viewModel::confirmCrashReportingDisable,
         onCrashReportingMoreInfo = {
             context.startActivity(
@@ -103,7 +105,8 @@ fun SettingsScreen(
     onSeedHueChange: (Float) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onPureBlackChange: (Boolean) -> Unit,
-    onCrashReportingChange: (Boolean) -> Unit,
+    onAnalyticsEnabledChange: (Boolean) -> Unit,
+    onCrashReportingEnable: () -> Unit,
     onCrashReportingDisable: () -> Unit,
     onCrashReportingMoreInfo: () -> Unit,
     onAboutClick: () -> Unit = {},
@@ -182,15 +185,22 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_group_debug),
                 tiles = listOf(
                     SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.Analytics),
+                        title = stringResource(R.string.settings_analytics),
+                        summary = stringResource(R.string.settings_analytics_summary),
+                        checked = settings.analyticsEnabled,
+                        onCheckedChange = onAnalyticsEnabledChange,
+                    ),
+                    SettingsTile.Toggle(
                         icon = rememberVectorPainter(Icons.Filled.BugReport),
                         title = stringResource(R.string.settings_crash_reporting),
                         summary = stringResource(R.string.settings_crash_reporting_summary),
                         checked = settings.crashReporting,
                         onCheckedChange = { newValue ->
                             if (newValue) {
-                                onCrashReportingChange(true)
+                                onCrashReportingEnable()
                             } else if (settings.crashDisableCount >= SettingsRepository.MAX_CRASH_DISABLE_PROMPTS) {
-                                onCrashReportingChange(false)
+                                onCrashReportingDisable()
                             } else {
                                 showCrashReportingDialog = true
                             }
@@ -362,7 +372,8 @@ fun SettingsScreenPreview() {
             onSeedHueChange = {},
             onThemeModeChange = {},
             onPureBlackChange = {},
-            onCrashReportingChange = {},
+            onAnalyticsEnabledChange = {},
+            onCrashReportingEnable = {},
             onCrashReportingDisable = {},
             onCrashReportingMoreInfo = {},
             onAboutClick = {},

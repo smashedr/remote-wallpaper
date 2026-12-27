@@ -40,6 +40,7 @@ class MainApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Analytics.initialize(this)
         applicationScope.launch {
             WallpaperScheduler.sync(this@MainApplication)
         }
