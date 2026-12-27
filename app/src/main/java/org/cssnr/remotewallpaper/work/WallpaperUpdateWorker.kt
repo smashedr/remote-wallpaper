@@ -4,6 +4,7 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import org.cssnr.remotewallpaper.data.SettingsRepository
@@ -58,12 +59,14 @@ class WallpaperUpdateWorker(
             if (homeRemote != null && lockRemote != null && homeRemote.url == lockRemote.url) {
                 val bitmap = downloadBitmap(homeRemote.url) ?: return Result.retry()
                 try {
-                    wallpaperManager.setBitmap(
-                        bitmap,
-                        null,
-                        true,
-                        WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK,
-                    )
+                    val flags = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+                    Log.d(TAG, "Would set home and lock wallpaper from ${homeRemote.url} (flags=$flags)")
+                    // wallpaperManager.setBitmap(
+                    //     bitmap,
+                    //     null,
+                    //     true,
+                    //     flags,
+                    // )
                 } finally {
                     bitmap.recycle()
                 }
@@ -126,7 +129,14 @@ class WallpaperUpdateWorker(
     ): Boolean {
         val bitmap = downloadBitmap(url) ?: return false
         return try {
-            wallpaperManager.setBitmap(bitmap, null, true, flags)
+            // NOTE: target only used for logging
+            val target = when (flags) {
+                WallpaperManager.FLAG_SYSTEM -> "home"
+                WallpaperManager.FLAG_LOCK -> "lock"
+                else -> "home and lock"
+            }
+            Log.d(TAG, "Would set $target wallpaper from $url (flags=$flags)")
+            // wallpaperManager.setBitmap(bitmap, null, true, flags)
             true
         } catch (_: Exception) {
             false
@@ -151,6 +161,7 @@ class WallpaperUpdateWorker(
     }
 
     companion object {
+        private const val TAG = "WallpaperUpdateWorker"
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 30_000
     }
