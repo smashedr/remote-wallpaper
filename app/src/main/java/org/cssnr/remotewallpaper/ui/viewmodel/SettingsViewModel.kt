@@ -82,9 +82,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun setCrashReporting(enabled: Boolean) {
+    fun enableCrashReporting() {
         viewModelScope.launch {
-            settingsRepository.setCrashReporting(enabled)
+            settingsRepository.enableCrashReporting()
         }
     }
 

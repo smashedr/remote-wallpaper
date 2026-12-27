@@ -86,7 +86,7 @@ fun SettingsRoute(
         onThemeModeChange = viewModel::setThemeMode,
         onPureBlackChange = viewModel::setPureBlack,
         onAnalyticsEnabledChange = viewModel::setAnalyticsEnabled,
-        onCrashReportingChange = viewModel::setCrashReporting,
+        onCrashReportingEnable = viewModel::enableCrashReporting,
         onCrashReportingDisable = viewModel::confirmCrashReportingDisable,
         onCrashReportingMoreInfo = {
             context.startActivity(
@@ -106,7 +106,7 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onPureBlackChange: (Boolean) -> Unit,
     onAnalyticsEnabledChange: (Boolean) -> Unit,
-    onCrashReportingChange: (Boolean) -> Unit,
+    onCrashReportingEnable: () -> Unit,
     onCrashReportingDisable: () -> Unit,
     onCrashReportingMoreInfo: () -> Unit,
     onAboutClick: () -> Unit = {},
@@ -198,9 +198,9 @@ fun SettingsScreen(
                         checked = settings.crashReporting,
                         onCheckedChange = { newValue ->
                             if (newValue) {
-                                onCrashReportingChange(true)
+                                onCrashReportingEnable()
                             } else if (settings.crashDisableCount >= SettingsRepository.MAX_CRASH_DISABLE_PROMPTS) {
-                                onCrashReportingChange(false)
+                                onCrashReportingDisable()
                             } else {
                                 showCrashReportingDialog = true
                             }
@@ -373,7 +373,7 @@ fun SettingsScreenPreview() {
             onThemeModeChange = {},
             onPureBlackChange = {},
             onAnalyticsEnabledChange = {},
-            onCrashReportingChange = {},
+            onCrashReportingEnable = {},
             onCrashReportingDisable = {},
             onCrashReportingMoreInfo = {},
             onAboutClick = {},

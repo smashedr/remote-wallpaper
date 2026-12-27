@@ -224,14 +224,18 @@ class SettingsRepository(private val context: Context) {
         sharedPreferences.edit().putBoolean(Keys.ANALYTICS_ENABLED, enabled).apply()
     }
 
-    fun setCrashReporting(enabled: Boolean) {
-        sharedPreferences.edit().putBoolean(Keys.CRASH_REPORTING, enabled).apply()
+    fun enableCrashReporting() {
+        sharedPreferences.edit().putBoolean(Keys.CRASH_REPORTING, true).apply()
     }
 
     fun confirmCrashReportingDisable() {
+        val count = sharedPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0)
         sharedPreferences.edit()
             .putBoolean(Keys.CRASH_REPORTING, false)
-            .putInt(Keys.CRASH_DISABLE_COUNT, sharedPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0) + 1)
+            .putInt(
+                Keys.CRASH_DISABLE_COUNT,
+                (count + 1).coerceAtMost(MAX_CRASH_DISABLE_PROMPTS),
+            )
             .apply()
     }
 
