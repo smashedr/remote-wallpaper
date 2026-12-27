@@ -96,8 +96,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun setAnalyticsEnabled(enabled: Boolean) {
-        // Track before saving the off state, since trackEvent is gated by this setting.
-        if (!enabled) Analytics.trackEvent("disable_analytics")
-        settingsRepository.setAnalyticsEnabled(enabled)
+        if (enabled) {
+            settingsRepository.setAnalyticsEnabled(true)
+            Analytics.trackEvent("analytics_enabled")
+        } else {
+            Analytics.trackEvent("disable_analytics")
+            settingsRepository.setAnalyticsEnabled(false)
+        }
     }
 }
