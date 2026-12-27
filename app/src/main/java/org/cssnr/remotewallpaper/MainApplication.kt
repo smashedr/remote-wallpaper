@@ -3,8 +3,6 @@ package org.cssnr.remotewallpaper
 import android.app.Application
 import android.content.Context
 import android.widget.Toast
-import com.aptabase.Aptabase
-import com.aptabase.InitOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,20 +40,9 @@ class MainApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        Aptabase.instance.initialize(
-            applicationContext,
-            APTABASE_KEY,
-            InitOptions(host = APTABASE_HOST),
-        )
+        Analytics.initialize(this)
         applicationScope.launch {
             WallpaperScheduler.sync(this@MainApplication)
         }
-    }
-
-    companion object {
-        // Aptabase app keys are public client keys. A-SH-* requires a self-hosted host,
-        // and the SDK appends "/api/v0/event", so omit any trailing slash.
-        private const val APTABASE_KEY = "A-SH-7129565073"
-        private const val APTABASE_HOST = "https://intranet.cssnr.com"
     }
 }

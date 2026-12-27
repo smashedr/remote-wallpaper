@@ -48,6 +48,8 @@
     <string name="settings_dynamic_color_unavailable">Requires Android 12+</string>
     <string name="settings_seed_color">Theme Color</string>
     <string name="settings_seed_color_summary">Used when dynamic color is off</string>
+    <string name="settings_analytics">Enable Analytics</string>
+    <string name="settings_analytics_summary">Send Anonymous Analytics</string>
     <string name="settings_crash_reporting">Enable Crash Reporting</string>
     <string name="settings_crash_reporting_summary">Send Crash Reports</string>
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
@@ -84,6 +85,7 @@ fun SettingsRoute(
         onSeedHueChange = viewModel::setSeedHue,
         onThemeModeChange = viewModel::setThemeMode,
         onPureBlackChange = viewModel::setPureBlack,
+        onAnalyticsEnabledChange = viewModel::setAnalyticsEnabled,
         onCrashReportingChange = viewModel::setCrashReporting,
         onCrashReportingDisable = viewModel::confirmCrashReportingDisable,
         onCrashReportingMoreInfo = {
@@ -103,6 +105,7 @@ fun SettingsScreen(
     onSeedHueChange: (Float) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onPureBlackChange: (Boolean) -> Unit,
+    onAnalyticsEnabledChange: (Boolean) -> Unit,
     onCrashReportingChange: (Boolean) -> Unit,
     onCrashReportingDisable: () -> Unit,
     onCrashReportingMoreInfo: () -> Unit,
@@ -181,6 +184,13 @@ fun SettingsScreen(
             SettingsGroup(
                 title = stringResource(R.string.settings_group_debug),
                 tiles = listOf(
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.Analytics),
+                        title = stringResource(R.string.settings_analytics),
+                        summary = stringResource(R.string.settings_analytics_summary),
+                        checked = settings.analyticsEnabled,
+                        onCheckedChange = onAnalyticsEnabledChange,
+                    ),
                     SettingsTile.Toggle(
                         icon = rememberVectorPainter(Icons.Filled.BugReport),
                         title = stringResource(R.string.settings_crash_reporting),
@@ -362,6 +372,7 @@ fun SettingsScreenPreview() {
             onSeedHueChange = {},
             onThemeModeChange = {},
             onPureBlackChange = {},
+            onAnalyticsEnabledChange = {},
             onCrashReportingChange = {},
             onCrashReportingDisable = {},
             onCrashReportingMoreInfo = {},

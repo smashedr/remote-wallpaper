@@ -48,10 +48,12 @@ class SettingsRepository(private val context: Context) {
         val LOCK_REMOTE_CURSOR = longPreferencesKey("lock_remote_cursor")
         const val CRASH_REPORTING = "acra.enable"
         const val CRASH_DISABLE_COUNT = "ui_acra_disable_count"
+        const val ANALYTICS_ENABLED = "analytics.enable"
     }
 
+    // Preferences that must be readable synchronously (ACRA and Analytics).
     @Suppress("DEPRECATION")
-    private val acraPreferences: SharedPreferences =
+    private val sharedPreferences: SharedPreferences =
         PreferenceManager.getDefaultSharedPreferences(context)
 
     // Dynamic defaults to true so a fresh install follows the wallpaper on Android 12+.
@@ -99,23 +101,34 @@ class SettingsRepository(private val context: Context) {
     val crashReporting: Flow<Boolean> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == Keys.CRASH_REPORTING) {
-                trySend(acraPreferences.getBoolean(Keys.CRASH_REPORTING, true))
+                trySend(sharedPreferences.getBoolean(Keys.CRASH_REPORTING, true))
             }
         }
-        acraPreferences.registerOnSharedPreferenceChangeListener(listener)
-        trySend(acraPreferences.getBoolean(Keys.CRASH_REPORTING, true))
-        awaitClose { acraPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
+        sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(sharedPreferences.getBoolean(Keys.CRASH_REPORTING, true))
+        awaitClose { sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     val crashDisableCount: Flow<Int> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == Keys.CRASH_DISABLE_COUNT) {
-                trySend(acraPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0))
+                trySend(sharedPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0))
             }
         }
-        acraPreferences.registerOnSharedPreferenceChangeListener(listener)
-        trySend(acraPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0))
-        awaitClose { acraPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
+        sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(sharedPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0))
+        awaitClose { sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    val analyticsEnabled: Flow<Boolean> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == Keys.ANALYTICS_ENABLED) {
+                trySend(sharedPreferences.getBoolean(Keys.ANALYTICS_ENABLED, true))
+            }
+        }
+        sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(sharedPreferences.getBoolean(Keys.ANALYTICS_ENABLED, true))
+        awaitClose { sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {
@@ -204,14 +217,21 @@ class SettingsRepository(private val context: Context) {
         )
     }
 
+    fun isAnalyticsEnabled(): Boolean =
+        sharedPreferences.getBoolean(Keys.ANALYTICS_ENABLED, true)
+
+    fun setAnalyticsEnabled(enabled: Boolean) {
+        sharedPreferences.edit().putBoolean(Keys.ANALYTICS_ENABLED, enabled).apply()
+    }
+
     fun setCrashReporting(enabled: Boolean) {
-        acraPreferences.edit().putBoolean(Keys.CRASH_REPORTING, enabled).apply()
+        sharedPreferences.edit().putBoolean(Keys.CRASH_REPORTING, enabled).apply()
     }
 
     fun confirmCrashReportingDisable() {
-        acraPreferences.edit()
+        sharedPreferences.edit()
             .putBoolean(Keys.CRASH_REPORTING, false)
-            .putInt(Keys.CRASH_DISABLE_COUNT, acraPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0) + 1)
+            .putInt(Keys.CRASH_DISABLE_COUNT, sharedPreferences.getInt(Keys.CRASH_DISABLE_COUNT, 0) + 1)
             .apply()
     }
 

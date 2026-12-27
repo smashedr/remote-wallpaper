@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.aptabase.Aptabase
+import org.cssnr.remotewallpaper.Analytics
 import org.cssnr.remotewallpaper.ui.navigation.RemoteWallpaperNavHost
 import org.cssnr.remotewallpaper.ui.navigation.navigateToTopLevel
 import org.cssnr.remotewallpaper.ui.navigation.topLevelDestinations
@@ -36,7 +36,7 @@ fun RemoteWallpaperApp(
     val currentRoute = currentEntry?.destination?.route
     LaunchedEffect(currentEntry?.id, currentRoute) {
         if (currentRoute != null) {
-            Aptabase.instance.trackEvent(
+            Analytics.trackEvent(
                 "screen_view",
                 mapOf("name" to currentRoute.substringAfterLast('.')),
             )
