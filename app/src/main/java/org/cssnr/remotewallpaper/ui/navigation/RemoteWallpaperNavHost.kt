@@ -121,6 +121,7 @@ fun RemoteWallpaperNavHost(
                     endpoint = BuildConfig.CHAT_URL,
                     authorization = BuildConfig.CHAT_AUTH.ifBlank { null },
                     instructions = "You are responding to a support chat in the Remote Wallpaper android application. " +
+                        "ONLY provide assistance for the Remote Wallpaper android application or tasks related to using the application! " +
                         "Please also use the following knowledge:",
                 ),
                 onBack = { navController.navigateUp() },
