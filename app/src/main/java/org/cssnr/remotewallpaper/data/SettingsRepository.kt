@@ -44,6 +44,8 @@ class SettingsRepository(private val context: Context) {
         val LOCK_INTERVAL_MINUTES = intPreferencesKey("lock_interval_minutes")
         val LAST_HOME_UPDATE = longPreferencesKey("last_home_update")
         val LAST_LOCK_UPDATE = longPreferencesKey("last_lock_update")
+        val HOME_REMOTE_CURSOR = longPreferencesKey("home_remote_cursor")
+        val LOCK_REMOTE_CURSOR = longPreferencesKey("lock_remote_cursor")
         const val CRASH_REPORTING = "acra.enable"
         const val CRASH_DISABLE_COUNT = "ui_acra_disable_count"
     }
@@ -87,6 +89,12 @@ class SettingsRepository(private val context: Context) {
 
     val lastLockUpdate: Flow<Long> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.LAST_LOCK_UPDATE] ?: 0L }
+
+    val homeRemoteCursor: Flow<Long> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.HOME_REMOTE_CURSOR] ?: 0L }
+
+    val lockRemoteCursor: Flow<Long> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.LOCK_REMOTE_CURSOR] ?: 0L }
 
     val crashReporting: Flow<Boolean> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -170,6 +178,18 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun setHomeRemoteCursor(remoteId: Long) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.HOME_REMOTE_CURSOR] = remoteId
+        }
+    }
+
+    suspend fun setLockRemoteCursor(remoteId: Long) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.LOCK_REMOTE_CURSOR] = remoteId
+        }
+    }
+
     suspend fun snapshot(): WallpaperSettingsSnapshot {
         val prefs = context.settingsDataStore.data.first()
         return WallpaperSettingsSnapshot(
@@ -179,6 +199,8 @@ class SettingsRepository(private val context: Context) {
             lockIntervalMinutes = prefs[Keys.LOCK_INTERVAL_MINUTES] ?: DEFAULT_UPDATE_INTERVAL_MINUTES,
             lastHomeUpdate = prefs[Keys.LAST_HOME_UPDATE] ?: 0L,
             lastLockUpdate = prefs[Keys.LAST_LOCK_UPDATE] ?: 0L,
+            homeRemoteCursor = prefs[Keys.HOME_REMOTE_CURSOR] ?: 0L,
+            lockRemoteCursor = prefs[Keys.LOCK_REMOTE_CURSOR] ?: 0L,
         )
     }
 
@@ -210,4 +232,6 @@ data class WallpaperSettingsSnapshot(
     val lockIntervalMinutes: Int,
     val lastHomeUpdate: Long,
     val lastLockUpdate: Long,
+    val homeRemoteCursor: Long,
+    val lockRemoteCursor: Long,
 )

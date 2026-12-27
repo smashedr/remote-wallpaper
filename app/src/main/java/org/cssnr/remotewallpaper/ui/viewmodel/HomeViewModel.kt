@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.cssnr.remotewallpaper.data.SettingsRepository
+import org.cssnr.remotewallpaper.data.remote.RemoteDatabase
+import org.cssnr.remotewallpaper.data.remote.RemoteRepository
 import org.cssnr.remotewallpaper.work.WallpaperScheduler
 
 data class HomeState(
@@ -16,23 +18,32 @@ data class HomeState(
     val lockEnabled: Boolean = false,
     val homeIntervalMinutes: Int = SettingsRepository.DEFAULT_UPDATE_INTERVAL_MINUTES,
     val lockIntervalMinutes: Int = SettingsRepository.DEFAULT_UPDATE_INTERVAL_MINUTES,
+    val homeEnabledRemoteCount: Int = 0,
+    val lockEnabledRemoteCount: Int = 0,
 )
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val settingsRepository = SettingsRepository(application)
+    private val remoteRepository = RemoteRepository(
+        RemoteDatabase.getInstance(application).remoteDao(),
+    )
 
     val state: StateFlow<HomeState?> = combine(
         settingsRepository.homeEnabled,
         settingsRepository.lockEnabled,
         settingsRepository.homeIntervalMinutes,
         settingsRepository.lockIntervalMinutes,
-    ) { homeEnabled, lockEnabled, homeIntervalMinutes, lockIntervalMinutes ->
+        remoteRepository.remotes,
+    ) { homeEnabled, lockEnabled, homeIntervalMinutes, lockIntervalMinutes, remotes ->
+        val enabledRemotes = remotes.filter { it.enabled }
         HomeState(
             homeEnabled = homeEnabled,
             lockEnabled = lockEnabled,
             homeIntervalMinutes = homeIntervalMinutes,
             lockIntervalMinutes = lockIntervalMinutes,
+            homeEnabledRemoteCount = enabledRemotes.count { it.homeScreen },
+            lockEnabledRemoteCount = enabledRemotes.count { it.lockScreen },
         )
     }.stateIn(
         scope = viewModelScope,
