@@ -34,6 +34,10 @@ android {
         buildConfigField("String", "ACRA_URI", "\"${secretProperties.getProperty("acra.uri") ?: ""}\"")
         buildConfigField("String", "ACRA_USER", "\"${secretProperties.getProperty("acra.user") ?: ""}\"")
         buildConfigField("String", "ACRA_PASS", "\"${secretProperties.getProperty("acra.pass") ?: ""}\"")
+
+        // Aptabase - host must not have a trailing slash (the SDK appends "/api/v0/event")
+        buildConfigField("String", "APTABASE_KEY", "\"${secretProperties.getProperty("aptabase.key") ?: ""}\"")
+        buildConfigField("String", "APTABASE_HOST", "\"${secretProperties.getProperty("aptabase.host") ?: ""}\"")
     }
 
     buildTypes {

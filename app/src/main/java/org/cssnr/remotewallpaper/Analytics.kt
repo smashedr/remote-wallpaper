@@ -13,19 +13,14 @@ import org.cssnr.remotewallpaper.data.SettingsRepository
  */
 object Analytics {
 
-    // Aptabase app keys are public client keys. A-SH-* requires a self-hosted host,
-    // and the SDK appends "/api/v0/event", so omit any trailing slash.
-    private const val APP_KEY = "A-SH-7129565073"
-    private const val HOST = "https://intranet.cssnr.com"
-
     private var settingsRepository: SettingsRepository? = null
 
     fun initialize(context: Context) {
         settingsRepository = SettingsRepository(context.applicationContext)
         Aptabase.instance.initialize(
             context.applicationContext,
-            APP_KEY,
-            InitOptions(host = HOST),
+            BuildConfig.APTABASE_KEY,
+            InitOptions(host = BuildConfig.APTABASE_HOST),
         )
     }
 
