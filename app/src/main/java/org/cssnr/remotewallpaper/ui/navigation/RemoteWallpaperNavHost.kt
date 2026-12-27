@@ -8,6 +8,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import org.cssnr.remotewallpaper.BuildConfig
+import org.cssnr.remotewallpaper.chat.SupportChatConfig
+import org.cssnr.remotewallpaper.chat.SupportChatRoute
 import org.cssnr.remotewallpaper.ui.screens.AboutRoute
 import org.cssnr.remotewallpaper.ui.screens.AddRemoteRoute
 import org.cssnr.remotewallpaper.ui.screens.EditRemoteRoute
@@ -43,6 +46,7 @@ fun RemoteWallpaperNavHost(
         composable<Route.Settings> {
             SettingsRoute(
                 onNavigateToAbout = { navController.navigate(Route.About) },
+                onNavigateToChat = { navController.navigate(Route.SupportChat) },
             )
         }
         composable<Route.AddRemote>(
@@ -95,6 +99,31 @@ fun RemoteWallpaperNavHost(
             },
         ) {
             AboutRoute(
+                onBack = { navController.navigateUp() },
+            )
+        }
+        composable<Route.SupportChat>(
+            enterTransition = {
+                slideIntoContainer(
+                    AnimatedContentTransitionScope.SlideDirection.Left,
+                    animationSpec = tween(300),
+                )
+            },
+            popExitTransition = {
+                slideOutOfContainer(
+                    AnimatedContentTransitionScope.SlideDirection.Right,
+                    animationSpec = tween(300),
+                )
+            },
+        ) {
+            SupportChatRoute(
+                config = SupportChatConfig(
+                    endpoint = BuildConfig.CHAT_URL,
+                    authorization = BuildConfig.CHAT_AUTH.ifBlank { null },
+                    instructions = "You are responding to a support chat in the Remote Wallpaper android application. " +
+                        "ONLY provide assistance for the Remote Wallpaper android application or tasks related to using the application! " +
+                        "Please also use the following knowledge:",
+                ),
                 onBack = { navController.navigateUp() },
             )
         }

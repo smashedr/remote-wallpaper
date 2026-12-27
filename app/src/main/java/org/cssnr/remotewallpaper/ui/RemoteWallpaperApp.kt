@@ -8,6 +8,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -95,6 +96,9 @@ fun RemoteWallpaperApp(
             // below from applying them a second time.
             modifier = Modifier
                 .padding(innerPadding)
+                // The bottom bar is hidden on pushed screens (About, Support Chat), so its
+                // animated height no longer reserves room for the gesture navigation bar.
+                .then(if (selectedDestination == null) Modifier.navigationBarsPadding() else Modifier)
                 .consumeWindowInsets(innerPadding),
         )
     }

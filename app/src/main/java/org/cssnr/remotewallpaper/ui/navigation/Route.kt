@@ -25,6 +25,9 @@ sealed interface Route {
     data object About : Route
 
     @Serializable
+    data object SupportChat : Route
+
+    @Serializable
     data object AddRemote : Route
 
     @Serializable
