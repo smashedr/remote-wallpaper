@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
@@ -73,6 +74,7 @@ import org.cssnr.remotewallpaper.ui.viewmodel.SettingsViewModel
 fun SettingsRoute(
     viewModel: SettingsViewModel = viewModel(),
     onNavigateToAbout: () -> Unit = {},
+    onNavigateToChat: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val acraInfoLink = stringResource(R.string.acra_info_link)
@@ -94,6 +96,7 @@ fun SettingsRoute(
             )
         },
         onAboutClick = onNavigateToAbout,
+        onChatClick = onNavigateToChat,
     )
 }
 
@@ -110,6 +113,7 @@ fun SettingsScreen(
     onCrashReportingDisable: () -> Unit,
     onCrashReportingMoreInfo: () -> Unit,
     onAboutClick: () -> Unit = {},
+    onChatClick: () -> Unit = {},
 ) {
     var showCrashReportingDialog by rememberSaveable { mutableStateOf(false) }
     val appName = stringResource(R.string.app_name)
@@ -205,6 +209,17 @@ fun SettingsScreen(
                                 showCrashReportingDialog = true
                             }
                         },
+                    ),
+                ),
+            )
+            SettingsGroup(
+                title = stringResource(R.string.settings_group_help),
+                tiles = listOf(
+                    SettingsTile.Link(
+                        icon = rememberVectorPainter(Icons.AutoMirrored.Filled.Chat),
+                        title = stringResource(R.string.settings_chat_support),
+                        summary = stringResource(R.string.settings_chat_support_summary),
+                        onClick = onChatClick,
                     ),
                 ),
             )
@@ -377,6 +392,7 @@ fun SettingsScreenPreview() {
             onCrashReportingDisable = {},
             onCrashReportingMoreInfo = {},
             onAboutClick = {},
+            onChatClick = {},
         )
     }
 }

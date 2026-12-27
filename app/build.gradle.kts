@@ -38,6 +38,10 @@ android {
         // Aptabase - host must not have a trailing slash (the SDK appends "/api/v0/event")
         buildConfigField("String", "APTABASE_KEY", "\"${secretProperties.getProperty("aptabase.key") ?: ""}\"")
         buildConfigField("String", "APTABASE_HOST", "\"${secretProperties.getProperty("aptabase.host") ?: ""}\"")
+
+        // Support Chat - any cssnr/chat-server deployment; auth is the full header value, e.g. "Basic Abc123="
+        buildConfigField("String", "CHAT_URL", "\"${secretProperties.getProperty("chat.url") ?: ""}\"")
+        buildConfigField("String", "CHAT_AUTH", "\"${secretProperties.getProperty("chat.auth") ?: ""}\"")
     }
 
     buildTypes {
