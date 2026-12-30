@@ -18,6 +18,7 @@ data class SupportChatUiState(
     val input: String = "",
     val isStreaming: Boolean = false,
     val error: String? = null,
+    val isHistoryLoaded: Boolean = false,
 )
 
 /**
@@ -34,13 +35,25 @@ class SupportChatViewModel(
     private val store = SupportChatStore(application, config.storageKey)
     private var streamJob: Job? = null
     private var generation = 0
-    private var resolvedInstructions: String? = null
-    private var instructionsResolved = false
+    private var baseInstructions: String? = null
+    private var baseInstructionsLoaded = false
 
-    private val _state = MutableStateFlow(
-        SupportChatUiState(messages = store.load().messages.filter { it.text.isNotEmpty() || it.reasoning.isNotEmpty() }),
-    )
+    private val _state = MutableStateFlow(SupportChatUiState())
     val state: StateFlow<SupportChatUiState> = _state.asStateFlow()
+
+    init {
+        val myGeneration = generation
+        viewModelScope.launch(Dispatchers.IO) {
+            val messages = store.load().messages.filter { it.text.isNotEmpty() }
+            _state.update { state ->
+                if (generation == myGeneration && !state.isHistoryLoaded) {
+                    state.copy(messages = messages, isHistoryLoaded = true)
+                } else {
+                    state
+                }
+            }
+        }
+    }
 
     fun onInputChange(value: String) {
         _state.update { it.copy(input = value) }
@@ -87,9 +100,7 @@ class SupportChatViewModel(
             } finally {
                 if (generation == myGeneration) {
                     val finalMessages = _state.value.messages.filterNot {
-                        it.role == ChatMessage.Role.ASSISTANT &&
-                            it.text.isEmpty() &&
-                            it.reasoning.isEmpty()
+                        it.role == ChatMessage.Role.ASSISTANT && it.text.isEmpty()
                     }
                     _state.update {
                         it.copy(
@@ -114,7 +125,7 @@ class SupportChatViewModel(
         generation++
         streamJob?.cancel()
         streamJob = null
-        _state.value = SupportChatUiState()
+        _state.value = SupportChatUiState(isHistoryLoaded = true)
         persist(emptyList())
     }
 
@@ -141,26 +152,39 @@ class SupportChatViewModel(
 
     /**
      * Builds the final instructions once: [SupportChatConfig.instructions] followed by the
-     * bundled README.md (when present) as reference knowledge.
+     * bundled README.md (when present) as reference knowledge, then appends fresh context
+     * from [SupportChatConfig.contextProvider] on each request so permissions, settings,
+     * and device state reflect the moment the message was sent.
      */
     private suspend fun resolveInstructions(): String? {
-        if (instructionsResolved) return resolvedInstructions
         val app = getApplication<Application>()
-        val result = withContext(Dispatchers.IO) {
-            val base = config.instructions?.trim().orEmpty()
-            val readme = runCatching {
-                app.assets.open("README.md").bufferedReader().use { it.readText() }.trim()
-            }.getOrNull().orEmpty()
-            when {
-                base.isNotEmpty() && readme.isNotEmpty() ->
-                    "$base\n\nKnowledge (reference material):\n\n--- README.md ---\n$readme"
-                base.isNotEmpty() -> base
-                readme.isNotEmpty() -> readme
-                else -> null
+        if (!baseInstructionsLoaded) {
+            baseInstructions = withContext(Dispatchers.IO) {
+                val base = config.instructions?.trim().orEmpty()
+                val readme = runCatching {
+                    app.assets.open("README.md").bufferedReader().use { it.readText() }.trim()
+                }.getOrNull().orEmpty()
+                when {
+                    base.isNotEmpty() && readme.isNotEmpty() ->
+                        "$base\n\nKnowledge (reference material):\n\n--- README.md ---\n$readme"
+                    base.isNotEmpty() -> base
+                    readme.isNotEmpty() -> readme
+                    else -> null
+                }
+            }
+            baseInstructionsLoaded = true
+        }
+        val contextSection = config.contextProvider?.let { provider ->
+            try {
+                provider(app).orEmpty().trim().takeIf { it.isNotEmpty() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
             }
         }
-        resolvedInstructions = result
-        instructionsResolved = true
-        return result
+        return listOfNotNull(baseInstructions, contextSection)
+            .joinToString("\n\n")
+            .ifBlank { null }
     }
 }

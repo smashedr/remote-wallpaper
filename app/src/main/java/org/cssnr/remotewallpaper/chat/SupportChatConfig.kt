@@ -1,5 +1,7 @@
 package org.cssnr.remotewallpaper.chat
 
+import android.content.Context
+
 /**
  * Configuration for the copyable support chat screen.
  *
@@ -26,4 +28,10 @@ data class SupportChatConfig(
      * whitelist it on the server (e.g. a host matching your CORS_ORIGINS pattern).
      */
     val origin: String = "https://remote-wallpaper.cssnr.com",
+    /**
+     * Optional app-specific context (app/device info, permissions, settings, etc.)
+     * appended to the instructions on every message. Invoked fresh on each send so
+     * values such as permissions and toggles stay current.
+     */
+    val contextProvider: (suspend (Context) -> String?)? = null,
 )

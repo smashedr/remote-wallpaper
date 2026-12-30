@@ -6,7 +6,7 @@ The server holds the AI API key, streams responses with the [AI SDK UI Message S
 ## Copy into another app
 
 1. Copy this folder into your app's Java/Kotlin source tree (keep or rename the `package` line in each file).
-2. Keep `org.jetbrains.kotlinx:kotlinx-serialization-json` in your dependencies (and the serialization plugin).
+2. Keep `org.jetbrains.kotlinx:kotlinx-serialization-json` in your dependencies (and the serialization plugin), and add `com.mikepenz:multiplatform-markdown-renderer-m3` for assistant Markdown rendering.
 3. Add a navigation destination and call:
 
 ```kotlin
@@ -16,11 +16,14 @@ composable<Route.SupportChat> {
             endpoint = BuildConfig.CHAT_URL,
             authorization = BuildConfig.CHAT_AUTH.ifBlank { null },
             instructions = "You are support for My App. Be concise and helpful.",
+            contextProvider = { context -> buildSupportContext(context) }, // optional
         ),
         onBack = { navController.navigateUp() },
     )
 }
 ```
+
+`instructions` is sent once with the bundled `README.md` asset (when present). `contextProvider` is invoked fresh on every message so live app/device state (permissions, settings, etc.) stays current; it can be omitted if not needed.
 
 4. Optional: add `chat.url` and `chat.auth` to `secret.properties` and expose them via `BuildConfig`. `chat.auth` is the full `Authorization` header value, e.g. `Basic Abc123=`.
 

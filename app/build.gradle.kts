@@ -93,6 +93,7 @@ dependencies {
     implementation(libs.androidx.room3.runtime)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.material.kolor)
+    implementation(libs.markdown.renderer.m3)
     implementation(libs.reveal.swipe)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
