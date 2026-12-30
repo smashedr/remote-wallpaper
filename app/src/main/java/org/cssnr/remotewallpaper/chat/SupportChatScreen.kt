@@ -16,7 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -25,7 +29,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,13 +48,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.m3.markdownColor
+import com.mikepenz.markdown.m3.markdownTypography
+import com.mikepenz.markdown.model.markdownAnimations
+import com.mikepenz.markdown.model.rememberMarkdownState
 
 /**
  * Drop-in entry point for the support chat screen.
@@ -87,7 +100,6 @@ fun SupportChatRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SupportChatScreen(
     state: SupportChatUiState,
@@ -100,6 +112,34 @@ fun SupportChatScreen(
     onDismissError: () -> Unit = {},
 ) {
     var showNewChatDialog by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val inputFocusRequester = remember { FocusRequester() }
+
+    // With no history there's nothing to read, so open ready to type.
+    // With an existing conversation, keep the keyboard down so the history isn't covered.
+    LaunchedEffect(state.isHistoryLoaded, state.messages.isEmpty()) {
+        if (state.isHistoryLoaded && state.messages.isEmpty()) {
+            inputFocusRequester.requestFocus()
+        }
+    }
+
+    // reverseLayout=true means index 0 is the newest/bottom message.
+    val lastMessage = state.messages.lastOrNull()
+    val lastMessageProgress = lastMessage?.let { "${it.id}:${it.text.length}:${it.reasoning.length}" }
+
+    // Jump to the bottom when a message is sent (or a saved chat is restored).
+    LaunchedEffect(state.messages.size) {
+        if (state.messages.isNotEmpty()) {
+            listState.scrollToItem(0)
+        }
+    }
+
+    // While a response streams in, stay pinned to the bottom unless the user scrolled up to read.
+    LaunchedEffect(lastMessageProgress) {
+        if (state.messages.isNotEmpty() && listState.firstVisibleItemIndex <= 1) {
+            listState.scrollToItem(0)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -153,6 +193,7 @@ fun SupportChatScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
+                    state = listState,
                     // Newest message stays pinned at the bottom as tokens stream in.
                     reverseLayout = true,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
@@ -205,9 +246,13 @@ fun SupportChatScreen(
                     value = state.input,
                     onValueChange = onInputChange,
                     placeholder = { Text(config.placeholder) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(inputFocusRequester),
                     maxLines = 4,
                     enabled = !state.isStreaming,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { onSend(state.input) }),
                 )
                 FilledIconButton(
                     onClick = { if (state.isStreaming) onStop() else onSend(state.input) },
@@ -294,20 +339,28 @@ private fun MessageBubble(message: ChatMessage) {
                             .padding(bottom = 4.dp),
                     )
                     if (showReasoning) {
-                        Text(
-                            text = message.reasoning,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        SelectionContainer {
+                            Text(
+                                text = message.reasoning,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
                 if (message.text.isNotEmpty()) {
-                    Text(
-                        text = message.text,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = textColor,
-                    )
-                } else if (!isUser) {
+                    SelectionContainer {
+                        if (isUser) {
+                            Text(
+                                text = message.text,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = textColor,
+                            )
+                        } else {
+                            AssistantMarkdown(message.text, textColor)
+                        }
+                    }
+                } else if (!isUser && message.reasoning.isBlank()) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
@@ -316,6 +369,31 @@ private fun MessageBubble(message: ChatMessage) {
             }
         }
     }
+}
+
+@Composable
+private fun AssistantMarkdown(text: String, textColor: Color) {
+    // retainState avoids collapsing to an empty loading box on every streamed token.
+    val markdownState = rememberMarkdownState(content = text, retainState = true)
+    Markdown(
+        markdownState = markdownState,
+        colors = markdownColor(
+            text = textColor,
+            codeBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+            inlineCodeBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+            dividerColor = MaterialTheme.colorScheme.outlineVariant,
+        ),
+        typography = markdownTypography(
+            text = MaterialTheme.typography.bodyLarge,
+            paragraph = MaterialTheme.typography.bodyLarge,
+            ordered = MaterialTheme.typography.bodyLarge,
+            bullet = MaterialTheme.typography.bodyLarge,
+            list = MaterialTheme.typography.bodyLarge,
+            code = MaterialTheme.typography.bodyMedium,
+        ),
+        // animateContentSize on every token fights with keeping the list pinned to the bottom.
+        animations = markdownAnimations(animateTextSize = { this }),
+    )
 }
 
 @Preview(showBackground = true)
