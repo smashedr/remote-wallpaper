@@ -35,7 +35,7 @@ jobs:
       signed_apk: app-release.apk
       # Optional Step Variables
       secret_properties: secret.properties
-      google_services: # app/google-services.json
+      google_services: app/google-services.json
       play_store_channel: # internal
       run_prepare: # yes
 
