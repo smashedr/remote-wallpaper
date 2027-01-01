@@ -26,10 +26,19 @@ object SupportChatRequest {
     }
 
     private fun sendChatRequest(context: Context) {
-        val installationId = PushRegistrationStore.currentInstallationId()
         val projectId = FirebaseApp.getInstance().options.projectId
-        Log.i(TAG, "FCM Details - projectId: $projectId installationId: $installationId")
-        // TODO: POST the current Firebase Installation ID to the message-server /chat endpoint.
+        val installationId = PushRegistrationStore.currentInstallationId()
+        val installationSecret = InstallationSecret.getOrCreate(context)
+        Log.i(
+            TAG,
+            "Chat Request Details: " +
+                    "projectId: $projectId " +
+                    "installationId: $installationId " +
+                    "installationSecret: $installationSecret ",
+        )
+        // TODO: POST the current Firebase Installation ID and installationSecret to the
+        //  message-server /chat endpoint. Server should store only SHA-256(secret) and
+        //  require it on every subsequent GET/POST for this installation.
     }
 
     private const val TAG = "SupportChatRequest"
