@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
 import androidx.navigation.compose.NavHost
@@ -11,6 +12,8 @@ import androidx.navigation.compose.composable
 import org.cssnr.remotewallpaper.BuildConfig
 import org.cssnr.remotewallpaper.chat.SupportChatConfig
 import org.cssnr.remotewallpaper.chat.SupportChatRoute
+import org.cssnr.remotewallpaper.push.PushNotificationPermission
+import org.cssnr.remotewallpaper.push.SupportChatRequest
 import org.cssnr.remotewallpaper.ui.screens.AboutRoute
 import org.cssnr.remotewallpaper.ui.screens.AddRemoteRoute
 import org.cssnr.remotewallpaper.ui.screens.EditRemoteRoute
@@ -116,6 +119,8 @@ fun RemoteWallpaperNavHost(
                 )
             },
         ) {
+            val context = LocalContext.current
+            val permissionRequester = PushNotificationPermission.rememberRequester()
             SupportChatRoute(
                 config = SupportChatConfig(
                     endpoint = BuildConfig.CHAT_URL,
@@ -125,6 +130,7 @@ fun RemoteWallpaperNavHost(
                         "Please also use the following knowledge:",
                 ),
                 onBack = { navController.navigateUp() },
+                onChatWithSupport = { SupportChatRequest.start(context, permissionRequester) },
             )
         }
     }
