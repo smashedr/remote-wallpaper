@@ -2,6 +2,7 @@ package org.cssnr.remotewallpaper.push
 
 import android.content.Context
 import android.util.Log
+import com.google.firebase.FirebaseApp
 
 /**
  * Entry point for starting a human support chat session from anywhere in the app.
@@ -26,8 +27,9 @@ object SupportChatRequest {
 
     private fun sendChatRequest(context: Context) {
         val installationId = PushRegistrationStore.currentInstallationId()
+        val projectId = FirebaseApp.getInstance().options.projectId
+        Log.i(TAG, "FCM Details - projectId: $projectId installationId: $installationId")
         // TODO: POST the current Firebase Installation ID to the message-server /chat endpoint.
-        Log.d(TAG, "Support chat request: installationId=$installationId")
     }
 
     private const val TAG = "SupportChatRequest"
