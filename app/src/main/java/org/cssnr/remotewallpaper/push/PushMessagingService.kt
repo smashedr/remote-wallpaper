@@ -25,8 +25,21 @@ class PushMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         Log.d(
             TAG,
-            "FCM message received from=${message.from} dataKeys=${message.data.keys} " +
-                "notification=${message.notification != null}",
+            "FCM message received" +
+                " from=${message.from}" +
+                " messageId=${message.messageId}" +
+                " messageType=${message.messageType}" +
+                " sentTime=${message.sentTime}" +
+                " collapseKey=${message.collapseKey}" +
+                " priority=${message.priority}/${message.originalPriority}" +
+                " ttl=${message.ttl}" +
+                " data=${message.data}" +
+                " notificationTitle=${message.notification?.title}" +
+                " notificationBody=${message.notification?.body}" +
+                " notificationChannelId=${message.notification?.channelId}" +
+                " notificationTag=${message.notification?.tag}" +
+                " notificationClickAction=${message.notification?.clickAction}" +
+                " notificationImageUrl=${message.notification?.imageUrl}",
         )
         // TODO: handle incoming support messages (data payload / notification payload) once the
         //  message-server contract is defined.
