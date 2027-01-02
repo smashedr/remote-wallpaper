@@ -43,6 +43,10 @@ android {
         // Support Chat - any cssnr/chat-server deployment; auth is the full header value, e.g. "Basic Abc123="
         buildConfigField("String", "CHAT_URL", "\"${secretProperties.getProperty("chat.url") ?: ""}\"")
         buildConfigField("String", "CHAT_AUTH", "\"${secretProperties.getProperty("chat.auth") ?: ""}\"")
+
+        // Message Server - base URL or /chat endpoint; auth is the full Authorization header value
+        buildConfigField("String", "MESSAGE_URL", "\"${secretProperties.getProperty("message.url") ?: ""}\"")
+        buildConfigField("String", "MESSAGE_AUTH", "\"${secretProperties.getProperty("message.auth") ?: ""}\"")
     }
 
     buildTypes {
