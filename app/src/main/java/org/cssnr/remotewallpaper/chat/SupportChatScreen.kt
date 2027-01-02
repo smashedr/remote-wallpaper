@@ -24,11 +24,13 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,6 +78,7 @@ import com.mikepenz.markdown.model.rememberMarkdownState
 fun SupportChatRoute(
     config: SupportChatConfig,
     onBack: () -> Unit,
+    onChatWithSupport: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val viewModel = viewModel<SupportChatViewModel>(
@@ -96,6 +99,7 @@ fun SupportChatRoute(
         onSend = viewModel::send,
         onStop = viewModel::stop,
         onNewChat = viewModel::startNewChat,
+        onChatWithSupport = onChatWithSupport,
         onDismissError = viewModel::dismissError,
     )
 }
@@ -109,8 +113,10 @@ fun SupportChatScreen(
     onSend: (String) -> Unit = {},
     onStop: () -> Unit = {},
     onNewChat: () -> Unit = {},
+    onChatWithSupport: () -> Unit = {},
     onDismissError: () -> Unit = {},
 ) {
+    var showChatMenu by remember { mutableStateOf(false) }
     var showNewChatDialog by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val inputFocusRequester = remember { FocusRequester() }
@@ -154,14 +160,34 @@ fun SupportChatScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = { showNewChatDialog = true },
-                        enabled = state.messages.isNotEmpty(),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.AddComment,
-                            contentDescription = "New chat",
-                        )
+                    Box {
+                        IconButton(onClick = { showChatMenu = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.MoreVert,
+                                contentDescription = "Chat options",
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showChatMenu,
+                            onDismissRequest = { showChatMenu = false },
+                            modifier = Modifier.align(Alignment.TopEnd),
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Start new chat") },
+                                enabled = state.messages.isNotEmpty(),
+                                onClick = {
+                                    showChatMenu = false
+                                    showNewChatDialog = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Chat with support") },
+                                onClick = {
+                                    showChatMenu = false
+                                    onChatWithSupport()
+                                },
+                            )
+                        }
                     }
                 },
             )

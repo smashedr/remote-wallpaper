@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -42,6 +43,10 @@ android {
         // Support Chat - any cssnr/chat-server deployment; auth is the full header value, e.g. "Basic Abc123="
         buildConfigField("String", "CHAT_URL", "\"${secretProperties.getProperty("chat.url") ?: ""}\"")
         buildConfigField("String", "CHAT_AUTH", "\"${secretProperties.getProperty("chat.auth") ?: ""}\"")
+
+        // Message Server - base URL or /chat endpoint; auth is the full Authorization header value
+        buildConfigField("String", "MESSAGE_URL", "\"${secretProperties.getProperty("message.url") ?: ""}\"")
+        buildConfigField("String", "MESSAGE_AUTH", "\"${secretProperties.getProperty("message.auth") ?: ""}\"")
     }
 
     buildTypes {
@@ -111,6 +116,8 @@ dependencies {
     }
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.aptabase)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
